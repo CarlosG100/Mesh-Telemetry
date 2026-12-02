@@ -1,6 +1,7 @@
 import { Canvas } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls, useProgress } from "@react-three/drei";
 import { Suspense, useEffect, useState } from "react";
+import { ACESFilmicToneMapping } from "three";
 import type { DroneComponent } from "./DroneModel";
 import DroneModel, { preloadDroneModel } from "./DroneModel";
 import SceneErrorBoundary from "./SceneErrorBoundary";
@@ -201,6 +202,10 @@ function HardwareScene({
             gl={{ antialias: true, powerPreference: "low-power" }}
             fallback={<HardwareFallback selected={selected} />}
             shadows
+            onCreated={({ gl }) => {
+              gl.toneMapping = ACESFilmicToneMapping;
+              gl.toneMappingExposure = 1.12;
+            }}
           >
             <color attach="background" args={["#080C12"]} />
             <fog attach="fog" args={["#080C12", 8, 18]} />

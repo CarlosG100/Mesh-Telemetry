@@ -13,7 +13,7 @@ export default function Footer() {
                 style={{ background: "#60A5FA", color: "#080C12" }}
                 aria-hidden="true"
               >
-                RED
+                A8
               </div>
               <span className="font-bold text-base" style={{ color: "#F8FAFC" }}>
                 ANDY-8
@@ -80,7 +80,7 @@ export default function Footer() {
                 { to: "/team", label: "Team" },
                 { to: "/documentation", label: "Documentation" },
               ].map(({ to, label }) => (
-                <li key={to}>
+                <li key={`${to}-${label}`}>
                   <Link
                     to={to}
                     className="text-sm transition-colors"

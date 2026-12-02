@@ -213,12 +213,14 @@ function refineEngineeringFinish(material: MeshStandardMaterial) {
   const finishes: Record<string, { color: string; metalness: number; roughness: number }> = {
     "carbon frame": { color: "#1769AA", metalness: 0.28, roughness: 0.42 },
     "carbon fiber frame": { color: "#1769AA", metalness: 0.28, roughness: 0.42 },
-    "propeller, orange polycarbonate": { color: "#22282F", metalness: 0.12, roughness: 0.4 },
-    "motor bell, purple anodised aluminium": { color: "#68737D", metalness: 0.82, roughness: 0.3 },
-    "aluminium standoffs and brackets, red anodised": { color: "#77828D", metalness: 0.78, roughness: 0.32 },
+    "carbon fibre plate, black": { color: "#0F5F9E", metalness: 0.3, roughness: 0.38 },
+    "propeller, orange polycarbonate": { color: "#151A20", metalness: 0.08, roughness: 0.46 },
+    "motor bell, purple anodised aluminium": { color: "#26333D", metalness: 0.86, roughness: 0.27 },
+    "aluminium standoffs and brackets, red anodised": { color: "#1769AA", metalness: 0.78, roughness: 0.29 },
     "soft-mount grommets, purple silicone": { color: "#30353C", metalness: 0.02, roughness: 0.74 },
     "tpu printed mount, orange": { color: "#292F36", metalness: 0.02, roughness: 0.68 },
-    "antenna housing, translucent red": { color: "#59616B", metalness: 0.12, roughness: 0.28 },
+    "antenna housing, translucent red": { color: "#1B2732", metalness: 0.12, roughness: 0.3 },
+    "motor base, black anodised aluminium": { color: "#202A33", metalness: 0.84, roughness: 0.3 },
   };
   const finish = finishes[name];
   if (!finish) return;

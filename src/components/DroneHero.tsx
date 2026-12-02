@@ -1,7 +1,7 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls, useProgress } from "@react-three/drei";
 import { Suspense, useEffect, useRef } from "react";
-import { Group } from "three";
+import { ACESFilmicToneMapping, Group } from "three";
 import type { ReactNode } from "react";
 import DroneModel, { preloadDroneModel } from "./DroneModel";
 import SceneErrorBoundary from "./SceneErrorBoundary";
@@ -25,6 +25,7 @@ export default function DroneHero() {
           gl={{ antialias: true, alpha: false, powerPreference: "low-power" }}
           shadows
           onCreated={({ gl }) => {
+            gl.toneMapping = ACESFilmicToneMapping;
             gl.toneMappingExposure = 1.12;
           }}
         >
