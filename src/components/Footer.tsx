@@ -10,10 +10,10 @@ export default function Footer() {
             <div className="flex items-center gap-2 mb-3">
               <div
                 className="w-8 h-8 rounded flex items-center justify-center text-xs font-bold font-mono"
-                style={{ background: "#2491FF", color: "#061426" }}
+                style={{ background: "#60A5FA", color: "#080C12" }}
                 aria-hidden="true"
               >
-                A8
+                RED
               </div>
               <span className="font-bold text-base" style={{ color: "#F8FAFC" }}>
                 ANDY-8
@@ -23,7 +23,7 @@ export default function Footer() {
               Distributed Mesh Telemetry &amp; Node Handoff
             </p>
             <p className="text-xs font-mono" style={{ color: "rgba(169,184,202,0.6)" }}>
-              CS 4850 Senior Project · Fall 2026
+              Kennesaw State University · Computer Science Senior Capstone · C-Day 2026
             </p>
             <a
               href="https://github.com/Drones-dev/ANDY-8"
@@ -72,9 +72,13 @@ export default function Footer() {
               {[
                 { to: "/", label: "Home" },
                 { to: "/architecture", label: "Architecture" },
+                { to: "/hardware", label: "Hardware Explorer" },
                 { to: "/demo", label: "Interactive Demo" },
                 { to: "/development", label: "Development" },
                 { to: "/testing", label: "Testing" },
+                { to: "/presentation", label: "C-Day Presentation" },
+                { to: "/team", label: "Team" },
+                { to: "/documentation", label: "Documentation" },
               ].map(({ to, label }) => (
                 <li key={to}>
                   <Link
@@ -124,7 +128,7 @@ export default function Footer() {
           style={{ borderColor: "rgba(148,163,184,0.10)" }}
         >
           <p className="text-xs font-mono" style={{ color: "rgba(169,184,202,0.5)" }}>
-            © 2026 ANDY-8 · CS 4850 · All rights reserved
+            © 2026 ANDY-8 · Kennesaw State University
           </p>
           <p className="text-xs font-mono" style={{ color: "rgba(169,184,202,0.5)" }}>
             Distributed Mesh Telemetry &amp; Node Handoff

@@ -20,30 +20,19 @@ const stages = [
     icon: FlaskConical,
     eyebrow: "03 · The evidence",
     title: "The prototype reroutes itself",
-    text: "When Drone 2 drops out, the simulator selects the remaining path and restores delivery in approximately four seconds.",
+    text: "Prototype material reports an approximately four-second reroute, but the project's five-second heartbeat threshold uses a different timing definition. The figure is not reproduced by this website simulator.",
     color: "#22C55E",
   },
 ];
 
 export default function ProblemToProof() {
   const reduced = useReducedMotion();
-  const wireframe = `${import.meta.env.BASE_URL}visuals/andy8-wireframe.png`;
-
   return (
     <section
-      className="relative overflow-hidden border-y border-white/5 bg-black py-20 lg:py-28"
+      className="relative overflow-hidden border-y border-[#243244] bg-[#080C12] py-20 lg:py-28"
       aria-labelledby="problem-story-title"
     >
-      <img
-        src={wireframe}
-        alt=""
-        className="absolute inset-y-0 right-0 h-full w-auto max-w-none opacity-[0.16]"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute inset-0 bg-[linear-gradient(90deg,#02070d_0%,rgba(2,7,13,.96)_45%,rgba(2,7,13,.45)_100%)]"
-        aria-hidden="true"
-      />
+      <div className="bg-grid absolute inset-0 opacity-30" aria-hidden="true" />
       <div className="relative mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-12">
           <p className="mb-3 text-[10px] font-mono uppercase tracking-[0.24em] text-[#A9B8CA]">
@@ -53,7 +42,8 @@ export default function ProblemToProof() {
             A radio path that survives the terrain
           </h2>
           <p className="leading-relaxed text-[#A9B8CA]">
-            ANDY-8 turns three aircraft into a self-forming telemetry path between a remote node and its operator.
+            The project studies how three aircraft nodes can form a telemetry path between a remote node and its
+            operator.
           </p>
         </div>
         <div className="grid gap-4 lg:grid-cols-3">

@@ -1,9 +1,8 @@
 import { useState, type KeyboardEvent } from "react";
 import SimulatorPipeline, { RoutingDecisions } from "../components/SimulatorPipeline";
-
-const DRONE_A = "https://images.unsplash.com/photo-1621506683092-a4a47fc01dbd?w=260&h=160&fit=crop&auto=format&q=80";
-const DRONE_B = "https://images.unsplash.com/photo-1679136578198-539e835445be?w=260&h=160&fit=crop&auto=format&q=80";
-const DRONE_C = "https://images.unsplash.com/photo-1761893425281-09ad46325079?w=260&h=160&fit=crop&auto=format&q=80";
+import MeshNetworkScene from "../components/MeshNetworkScene";
+import type { NodeId } from "../simulation/meshSimulator";
+import { useSimulation } from "../simulation/SimulationContext";
 
 const tabs = ["Network Topology", "Hardware Stack", "Message Flow", "Failure Recovery", "Integrity & Security Roadmap"];
 
@@ -32,7 +31,7 @@ const messageFlow = [
   },
   {
     step: 4,
-    text: "Drone 2 stops responding and reaches the three-missed-heartbeat failure threshold.",
+    text: "Drone 2 stops responding and reaches the documented missed-heartbeat failure threshold; repository material does not reconcile it with a five-second silence interval.",
     type: "failure",
   },
   {
@@ -56,7 +55,6 @@ const messageFlow = [
 const droneSpecs = [["MicroAir743v2", "PX4", "ESP32-S3", "SX1262 LoRa"]];
 
 type DroneConfig = {
-  src: string;
   label: string;
   sublabel: string;
   online: boolean;
@@ -64,19 +62,26 @@ type DroneConfig = {
 };
 
 const normalDrones: DroneConfig[] = [
-  { src: DRONE_C, label: "Drone 3", sublabel: "Remote Node", online: true, specs: droneSpecs[0] },
-  { src: DRONE_B, label: "Drone 2", sublabel: "Relay", online: true, specs: droneSpecs[0] },
-  { src: DRONE_A, label: "Drone 1", sublabel: "Gateway", online: true, specs: droneSpecs[0] },
+  { label: "Drone 3", sublabel: "Remote Node", online: true, specs: droneSpecs[0] },
+  { label: "Drone 2", sublabel: "Relay", online: true, specs: droneSpecs[0] },
+  { label: "Drone 1", sublabel: "Gateway", online: true, specs: droneSpecs[0] },
 ];
 
 const failureDrones: DroneConfig[] = [
-  { src: DRONE_C, label: "Drone 3", sublabel: "Remote Node", online: true, specs: droneSpecs[0] },
-  { src: DRONE_B, label: "Drone 2", sublabel: "Relay", online: false, specs: droneSpecs[0] },
-  { src: DRONE_A, label: "Drone 1", sublabel: "Gateway", online: true, specs: droneSpecs[0] },
+  { label: "Drone 3", sublabel: "Remote Node", online: true, specs: droneSpecs[0] },
+  { label: "Drone 2", sublabel: "Relay", online: false, specs: droneSpecs[0] },
+  { label: "Drone 1", sublabel: "Gateway", online: true, specs: droneSpecs[0] },
 ];
 
 export default function Architecture({ navOffset }: { navOffset: string }) {
   const [activeTab, setActiveTab] = useState(0);
+  const { simulation } = useSimulation();
+  const nodeStatus = Object.fromEntries(
+    (Object.keys(simulation.nodes) as NodeId[]).map((id) => [
+      id,
+      simulation.nodes[id].connected && simulation.nodes[id].detected,
+    ]),
+  );
   const moveTab = (event: KeyboardEvent, index: number) => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
@@ -135,6 +140,24 @@ export default function Architecture({ navOffset }: { navOffset: string }) {
         {/* ── TAB 0: Network Topology ── */}
         {activeTab === 0 && (
           <div id="tab-panel-0" role="tabpanel" aria-labelledby="tab-0">
+            <section className="mb-8" aria-labelledby="topology-3d-title">
+              <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="eyebrow">Interactive topology</p>
+                  <h2 id="topology-3d-title" className="mt-1 text-lg font-semibold text-[#F1F5F9]">
+                    Orbit the conceptual network
+                  </h2>
+                </div>
+                <p className="text-xs text-[#94A3B8]">Click a node for its label. Drag to rotate; scroll to zoom.</p>
+              </div>
+              <MeshNetworkScene
+                className="h-[360px] sm:h-[440px]"
+                nodes={nodeStatus}
+                route={simulation.route}
+                pendingRoute={simulation.pendingRoute}
+                status={simulation.networkStatus}
+              />
+            </section>
             {/* Normal Route */}
             <div
               className="rounded-2xl border overflow-hidden mb-6"
@@ -529,6 +552,22 @@ export default function Architecture({ navOffset }: { navOffset: string }) {
   );
 }
 
+function DroneSchematic({ online }: { online: boolean }) {
+  const color = online ? "#60A5FA" : "#64748B";
+  return (
+    <svg viewBox="0 0 180 100" className="h-24 w-44" role="img" aria-label="Conceptual quadcopter schematic">
+      <g fill="none" stroke={color} strokeWidth="5" strokeLinecap="round">
+        <path d="M56 35 82 48m42-13L98 48M56 66l26-13m42 13L98 53" />
+        <path d="M58 31h-15m15 0v-8m66 8h15m-15 0v-8M58 69H43m15 0v8m66-8h15m-15 0v8" strokeWidth="3" />
+      </g>
+      <rect x="79" y="42" width="22" height="16" rx="4" fill="#243244" stroke={color} strokeWidth="2" />
+      {[43, 137].map((x) =>
+        [23, 77].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="5" fill={online ? "#34D399" : "#F59E0B"} />),
+      )}
+    </svg>
+  );
+}
+
 /* ── DRONE ROW COMPONENT ── */
 function DroneRow({ drones, failure }: { drones: DroneConfig[]; failure: boolean }) {
   return (
@@ -537,36 +576,22 @@ function DroneRow({ drones, failure }: { drones: DroneConfig[]; failure: boolean
         <div key={drone.label} className="flex flex-col sm:flex-row items-center flex-1 w-full">
           {/* Drone card */}
           <div className="flex flex-col items-center w-full sm:max-w-[200px] shrink-0">
-            {/* Image */}
+            {/* Schematic marker */}
             <div
-              className="relative w-full rounded-xl overflow-hidden border mb-3"
+              className="relative grid w-full place-items-center rounded-xl overflow-hidden border mb-3"
               style={{
                 height: 120,
-                borderColor: !drone.online ? "rgba(239,68,68,0.4)" : "rgba(36,145,255,0.2)",
-                backgroundColor: "#102640",
+                borderColor: !drone.online ? "rgba(245,158,11,0.5)" : "rgba(96,165,250,0.25)",
+                backgroundColor: "#0F1720",
               }}
             >
-              <img
-                src={drone.src}
-                alt={`${drone.label} — ${drone.sublabel}`}
-                className="w-full h-full object-cover"
-                style={{
-                  opacity: drone.online ? 0.85 : 0.3,
-                  filter: drone.online ? "none" : "grayscale(80%)",
-                }}
-                loading="lazy"
-              />
-              <div
-                className="absolute inset-0"
-                style={{ background: "radial-gradient(ellipse at center, transparent 40%, rgba(6,20,38,0.5) 100%)" }}
-                aria-hidden="true"
-              />
+              <DroneSchematic online={drone.online} />
               {/* Offline badge */}
               {!drone.online && (
                 <div className="absolute inset-0 flex items-center justify-center">
                   <span
                     className="px-2 py-1 rounded text-xs font-mono font-bold"
-                    style={{ backgroundColor: "#EF4444", color: "#fff" }}
+                    style={{ backgroundColor: "#F59E0B", color: "#080C12" }}
                     aria-label="Node offline"
                   >
                     Offline

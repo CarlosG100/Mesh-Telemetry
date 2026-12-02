@@ -1,11 +1,14 @@
 {
-  "title": "ANDY 8 — Distributed Mesh Telemetry",
-  "description": "Explore ANDY 8, a fault-tolerant three-drone mesh network with telemetry monitoring, dynamic route recovery, and project documentation.",
+  "title": "Distributed Mesh Telemetry & Node Handoff — Kennesaw State University",
+  "description": "Explore Team RED's Kennesaw State University C-Day 2026 senior capstone: distributed mesh telemetry and node handoff.",
+  "icons": {
+    "icon": "./mesh-mark.svg"
+  },
   "robots": {
     "index": true
   },
   "openGraph": {
-    "image": "./og.png"
+    "image": "./mesh-preview.svg"
   },
   "accessibility": {
     "addBypassLinks": true,

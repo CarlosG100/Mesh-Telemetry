@@ -1,10 +1,26 @@
 import { CheckCircle2, CircleDashed, FlaskConical, Radio, ShieldAlert } from "lucide-react";
 
 const verifiedMetrics = [
-  { value: "3 / 3", label: "Test suites pass", note: "Protocol, simulated radio, and routing" },
-  { value: "≈4 s", label: "Simulated reroute", note: "Relay loss to first packet on the new path" },
-  { value: "3", label: "Maximum hops shown", note: "Drone 3 through Drone 2 and Drone 1" },
-  { value: "9%", label: "ESP32-S3 flash", note: "323 KB across the firmware build" },
+  {
+    value: "3 / 3*",
+    label: "Reported firmware suites",
+    note: "Prototype material lists protocol, simulated-radio, and routing suites.",
+  },
+  {
+    value: "≈4 s*",
+    label: "Reported reroute",
+    note: "Timing definition conflicts with the documented five-second heartbeat threshold; not reproduced here.",
+  },
+  {
+    value: "5 s",
+    label: "Heartbeat timeout",
+    note: "Prototype description uses a five-second silence threshold for failure detection.",
+  },
+  {
+    value: "Pending",
+    label: "Physical flight validation",
+    note: "No complete three-drone field trial is established by the available repository evidence.",
+  },
 ];
 
 const stages = [
@@ -85,8 +101,8 @@ export default function Testing({ navOffset }: { navOffset: string }) {
           <p className="mb-3 text-xs font-mono uppercase tracking-widest text-[#70B7FF]">Validation</p>
           <h1 className="mb-3 text-3xl font-bold text-[#F8FAFC] sm:text-4xl">Testing and Results</h1>
           <p className="max-w-3xl text-base leading-relaxed text-[#A9B8CA]">
-            Verified software and bench-test evidence from the November 2026 prototype, separated from the physical
-            flight work that remains.
+            Project evidence is separated by test environment. Historical timing claims are shown with their source
+            ambiguity, not presented as measurements reproduced by this website.
           </p>
           <div className="mt-5 inline-flex items-center gap-2 rounded border border-[#F59E0B]/35 bg-[#F59E0B]/[0.07] px-3 py-2 text-xs text-[#F59E0B]">
             <ShieldAlert size={14} aria-hidden="true" /> No complete three-drone field trial has been claimed.
@@ -100,10 +116,12 @@ export default function Testing({ navOffset }: { navOffset: string }) {
             <div>
               <p className="text-[10px] font-mono uppercase tracking-widest text-[#22C55E]">Prototype evidence</p>
               <h2 id="verified-results" className="mt-2 text-xl font-bold text-[#F8FAFC]">
-                Verified results
+                Reported and documented results
               </h2>
             </div>
-            <p className="text-xs text-[#7F93AA]">Source: prototype presentation, November 10, 2026</p>
+            <p className="text-xs text-[#7F93AA]">
+              * Reported in prototype material; timing definitions are unresolved.
+            </p>
           </div>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {verifiedMetrics.map((metric) => (

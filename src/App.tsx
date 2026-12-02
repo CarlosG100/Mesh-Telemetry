@@ -1,6 +1,7 @@
 import { HashRouter, Routes, Route, useLocation, Link, Navigate } from "react-router-dom";
 import { lazy, Suspense, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { SimulationProvider } from "./simulation/SimulationContext";
 import Nav from "./components/Nav";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
@@ -10,12 +11,19 @@ const Development = lazy(() => import("./pages/Development"));
 const Testing = lazy(() => import("./pages/Testing"));
 const TeamPage = lazy(() => import("./pages/Team"));
 const Documentation = lazy(() => import("./pages/Documentation"));
+const Hardware = lazy(() => import("./pages/Hardware"));
+const Presentation = lazy(() => import("./pages/Presentation"));
+const ProjectOverview = lazy(() => import("./pages/ProjectOverview"));
 
 const pageTitles: Record<string, string> = {
-  "/": "ANDY-8 | Distributed Mesh Telemetry & Node Handoff",
-  "/architecture": "Architecture | ANDY-8",
+  "/": "Distributed Mesh Telemetry & Node Handoff | Kennesaw State University",
+  "/overview": "Project Overview | ANDY-8",
+  "/architecture": "System Architecture | ANDY-8",
+  "/hardware": "Hardware Explorer | ANDY-8",
   "/demo": "Interactive Demo | ANDY-8",
-  "/development": "Development Progress | ANDY-8",
+  "/dashboard": "Interactive Demo | ANDY-8",
+  "/presentation": "C-Day Presentation | ANDY-8",
+  "/development": "Development | ANDY-8",
   "/testing": "Testing & Validation | ANDY-8",
   "/team": "Team | ANDY-8",
   "/documentation": "Documentation | ANDY-8",
@@ -25,7 +33,7 @@ function RouteEffects() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = pageTitles[pathname] ?? "Page Not Found | ANDY-8";
+    document.title = pageTitles[pathname] ?? "Page Not Found | Distributed Mesh Telemetry";
     window.requestAnimationFrame(() => document.getElementById("main-content")?.focus());
   }, [pathname]);
   return null;
@@ -37,10 +45,11 @@ const NAV_OFFSET = "pt-14 lg:pt-[88px]";
 
 function AppShell() {
   const { pathname } = useLocation();
-  const isDashboard = pathname === "/demo";
+  const isFullScreenExperience = ["/dashboard", "/demo", "/presentation"].includes(pathname);
+  const hideNavigation = pathname === "/presentation";
 
   return (
-    <div className="flex flex-col min-h-screen" style={{ backgroundColor: "#061426" }}>
+    <div className="flex min-h-screen flex-col bg-[#080C12]">
       <a
         href="#main-content"
         className="fixed left-3 top-3 z-[100] -translate-y-20 focus:translate-y-0 rounded bg-[#F8FAFC] px-4 py-2 text-sm font-semibold text-[#061426] transition-transform"
@@ -48,7 +57,7 @@ function AppShell() {
         Skip to main content
       </a>
       <RouteEffects />
-      <Nav />
+      {!hideNavigation && <Nav />}
       <main id="main-content" className="flex-1 flex flex-col" tabIndex={-1}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -62,9 +71,12 @@ function AppShell() {
             <Suspense fallback={<PageFallback />}>
               <Routes location={pathname}>
                 <Route path="/" element={<Home navOffset={NAV_OFFSET} />} />
+                <Route path="/overview" element={<ProjectOverview navOffset={NAV_OFFSET} />} />
                 <Route path="/architecture" element={<Architecture navOffset={NAV_OFFSET} />} />
-                <Route path="/demo" element={<Dashboard navOffset={NAV_OFFSET} />} />
+                <Route path="/hardware" element={<Hardware />} />
                 <Route path="/dashboard" element={<Navigate to="/demo" replace />} />
+                <Route path="/demo" element={<Dashboard navOffset={NAV_OFFSET} />} />
+                <Route path="/presentation" element={<Presentation />} />
                 <Route path="/development" element={<Development navOffset={NAV_OFFSET} />} />
                 <Route path="/testing" element={<Testing navOffset={NAV_OFFSET} />} />
                 <Route path="/team" element={<TeamPage navOffset={NAV_OFFSET} />} />
@@ -75,7 +87,7 @@ function AppShell() {
           </motion.div>
         </AnimatePresence>
       </main>
-      {!isDashboard && <Footer />}
+      {!isFullScreenExperience && <Footer />}
     </div>
   );
 }
@@ -91,7 +103,9 @@ function PageFallback() {
 export default function App() {
   return (
     <HashRouter>
-      <AppShell />
+      <SimulationProvider>
+        <AppShell />
+      </SimulationProvider>
     </HashRouter>
   );
 }

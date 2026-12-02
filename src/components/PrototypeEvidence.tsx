@@ -1,8 +1,20 @@
 const metrics = [
-  { value: "3 / 3", label: "Test suites pass", note: "Packet protocol, simulated radio, and routing" },
-  { value: "≈4 s", label: "Simulated reroute", note: "Drone 2 off to first packet on the alternate path" },
-  { value: "3", label: "Longest route", note: "Drone 3 through two relays to the ground station" },
-  { value: "9%", label: "ESP32-S3 flash", note: "323 KB across the mesh firmware builds" },
+  {
+    value: "3 / 3*",
+    label: "Firmware suites reported",
+    note: "Prototype material lists packet protocol, simulated radio, and routing.",
+  },
+  {
+    value: "≈4 s*",
+    label: "Reroute reported",
+    note: "Timing definition conflicts with the five-second heartbeat timeout; not reproduced here.",
+  },
+  { value: "3 links", label: "Primary route", note: "D3 → D2 → D1 → ground station, as documented." },
+  {
+    value: "9%*",
+    label: "Firmware flash reported",
+    note: "Prototype material gives 323 KB; measurement context is not expanded here.",
+  },
 ];
 
 const evidence = [
@@ -22,12 +34,12 @@ export default function PrototypeEvidence() {
               Prototype evidence · November 2026
             </p>
             <h2 id="evidence-title" className="text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
-              What the team has verified
+              What existing evidence documents
             </h2>
           </div>
           <p className="max-w-xl text-sm leading-relaxed text-[#A9B8CA]">
-            These results combine software simulation, unit tests, and a radio bench test. Full three-drone field
-            validation remains a next step.
+            Simulation, unit-test, and radio-bench evidence are distinct. A complete physical three-drone field trial
+            remains a next step. Asterisks mark prototype-reported figures, not this site's test outputs.
           </p>
         </div>
         <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
