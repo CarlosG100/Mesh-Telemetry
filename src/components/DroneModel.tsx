@@ -176,6 +176,7 @@ function prepareModel(source: Group, size: number): PreparedModel {
     const materials = (Array.isArray(object.material) ? object.material : [object.material]).map((material) => {
       const copy = material.clone();
       if (copy instanceof MeshStandardMaterial) {
+        refineEngineeringFinish(copy);
         copy.userData.baseColor = copy.color.clone();
         copy.userData.baseEmissive = copy.emissive.clone();
         copy.userData.baseEmissiveIntensity = copy.emissiveIntensity;
@@ -205,6 +206,24 @@ function prepareModel(source: Group, size: number): PreparedModel {
   root.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
   root.updateMatrixWorld(true);
   return { root, rotors, explodableParts };
+}
+
+function refineEngineeringFinish(material: MeshStandardMaterial) {
+  const name = material.name.toLowerCase();
+  const finishes: Record<string, { color: string; metalness: number; roughness: number }> = {
+    "propeller, orange polycarbonate": { color: "#22282F", metalness: 0.12, roughness: 0.4 },
+    "motor bell, purple anodised aluminium": { color: "#68737D", metalness: 0.82, roughness: 0.3 },
+    "aluminium standoffs and brackets, red anodised": { color: "#77828D", metalness: 0.78, roughness: 0.32 },
+    "soft-mount grommets, purple silicone": { color: "#30353C", metalness: 0.02, roughness: 0.74 },
+    "tpu printed mount, orange": { color: "#292F36", metalness: 0.02, roughness: 0.68 },
+    "antenna housing, translucent red": { color: "#59616B", metalness: 0.12, roughness: 0.28 },
+  };
+  const finish = finishes[name];
+  if (!finish) return;
+  material.map = null;
+  material.color.set(finish.color);
+  material.metalness = finish.metalness;
+  material.roughness = finish.roughness;
 }
 
 function explosionDirection(part: Object3D) {

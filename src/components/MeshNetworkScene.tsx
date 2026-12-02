@@ -14,7 +14,8 @@ import {
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { useReducedMotion } from "framer-motion";
-import type { NetworkStatus, NodeId } from "../simulation/meshSimulator";
+import type { EnvironmentId, NetworkStatus, NodeId } from "../simulation/meshSimulator";
+import { getEnvironmentAdjustedQuality } from "../simulation/meshSimulator";
 import DroneModel, { labelOffsets, preloadDroneModel } from "./DroneModel";
 import SceneErrorBoundary from "./SceneErrorBoundary";
 import SceneOrbitControls from "./SceneOrbitControls";
@@ -26,6 +27,9 @@ type Props = {
   route?: NodeId[];
   pendingRoute?: NodeId[];
   status?: NetworkStatus;
+  environment?: EnvironmentId;
+  obstaclesEnabled?: boolean;
+  links?: Record<string, number>;
   selectedNode?: NodeId | null;
   onSelectNode?: (node: NodeId) => void;
 };
@@ -59,27 +63,50 @@ export default function MeshNetworkScene({
   route = ["D3", "D2", "D1", "GS"],
   pendingRoute = [],
   status = "Connected",
+  environment = "open-field",
+  obstaclesEnabled = true,
+  links = { "D1-D2": 88, "D1-D3": 70, "D1-GS": 92, "D2-D3": 88 },
   selectedNode,
   onSelectNode,
 }: Props) {
   const reducedMotion = useReducedMotion();
   const unavailable = typeof window !== "undefined" && !supportsWebGL();
+  const [inView, setInView] = useState(false);
   const [cameraVersion, setCameraVersion] = useState(0);
   const [localSelection, setLocalSelection] = useState<NodeId | null>(null);
   const selected = selectedNode === undefined ? localSelection : selectedNode;
   const controls = useRef<OrbitControls | null>(null);
+  const container = useRef<HTMLDivElement>(null);
   const handleSelectNode = (node: NodeId) => {
     setLocalSelection(node);
     onSelectNode?.(node);
   };
   useEffect(() => {
-    if (!unavailable) preloadDroneModel();
-  }, [unavailable]);
+    const element = container.current;
+    if (!element) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setInView(entry?.isIntersecting ?? false), {
+      rootMargin: "180px 0px",
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!unavailable && inView) preloadDroneModel();
+  }, [inView, unavailable]);
 
   return (
-    <div className={`relative isolate overflow-hidden rounded-xl border border-[#243244] bg-[#080C12] ${className}`}>
+    <div
+      ref={container}
+      className={`relative isolate overflow-hidden rounded-xl border border-[#243244] bg-[#080C12] ${className}`}
+    >
       {unavailable ? (
         <NetworkFallback nodes={nodes} route={route} />
+      ) : !inView ? (
+        <NetworkScenePoster route={route} />
       ) : (
         <SceneErrorBoundary fallback={<NetworkFallback nodes={nodes} route={route} />}>
           <Canvas
@@ -116,8 +143,9 @@ export default function MeshNetworkScene({
               <Lightformer form="rect" intensity={1.3} position={[-5, 3, 2]} scale={[5, 3, 1]} />
               <Lightformer form="rect" intensity={1.1} position={[5, 2, 4]} scale={[4, 2, 1]} />
             </Environment>
-            <Suspense fallback={<SceneLoading />}>
+            <Suspense fallback={null}>
               <TerrainGrid />
+              <EnvironmentGeometry environment={environment} obstaclesEnabled={obstaclesEnabled} />
               <ContactShadows position={[0, 0.015, 0]} opacity={0.38} scale={9} blur={2.4} far={7} resolution={256} />
               {(["D3", "D2", "D1"] as const).map((id) => (
                 <DroneModel
@@ -143,6 +171,14 @@ export default function MeshNetworkScene({
                   from={positions[from]}
                   to={positions[to]}
                   active={routeHasLink(route, from, to) && (nodes[from] ?? true) && (nodes[to] ?? true)}
+                  recovered={status === "Communication recovered" && routeHasLink(route, from, to)}
+                  quality={getEnvironmentAdjustedQuality(
+                    environment,
+                    obstaclesEnabled,
+                    from,
+                    to,
+                    links[[from, to].sort().join("-")] ?? 0,
+                  )}
                   establishing={
                     status === "Establishing connection" &&
                     routeHasLink(pendingRoute, from, to) &&
@@ -185,6 +221,20 @@ export default function MeshNetworkScene({
         >
           Reset view
         </button>
+      </div>
+    </div>
+  );
+}
+
+function NetworkScenePoster({ route }: Pick<Props, "route">) {
+  return (
+    <div className="grid h-full min-h-[280px] place-items-center bg-[radial-gradient(ellipse_at_center,#152235_0%,#080C12_72%)] p-6">
+      <div className="text-center">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#60A5FA]">Simulated mesh network</p>
+        <p className="mt-3 text-lg font-medium text-[#E2E8F0]">
+          {route?.length ? route.join(" → ") : "No available route"}
+        </p>
+        <p className="mt-2 text-xs text-[#94A3B8]">Interactive visualization loads when it enters view.</p>
       </div>
     </div>
   );
@@ -233,20 +283,6 @@ function NetworkFallback({ nodes, route }: Pick<Props, "nodes" | "route">) {
   );
 }
 
-function SceneLoading() {
-  const { progress } = useProgress();
-  return (
-    <Html center>
-      <div
-        role="status"
-        className="rounded border border-[#243244] bg-[#0B1119]/95 px-4 py-3 text-center font-mono text-[10px] text-[#CBD5E1]"
-      >
-        Loading aircraft model {Math.round(progress)}%
-      </div>
-    </Html>
-  );
-}
-
 function ModelLoadingIndicator() {
   const { active, progress } = useProgress();
   if (!active) return null;
@@ -271,6 +307,79 @@ function TerrainGrid() {
     <group position={[0, -0.025, 0]}>
       <primitive object={floor} rotation={[-Math.PI / 2, 0, 0]} receiveShadow />
       <gridHelper args={[9, 18, "#27374A", "#172331"]} position={[0, 0.004, 0]} />
+    </group>
+  );
+}
+
+function EnvironmentGeometry({
+  environment,
+  obstaclesEnabled,
+}: {
+  environment: EnvironmentId;
+  obstaclesEnabled: boolean;
+}) {
+  if (!obstaclesEnabled || environment === "open-field") return null;
+  if (environment === "urban") {
+    return (
+      <group>
+        <Building position={[0.35, 1.5, -0.48]} size={[0.75, 3, 0.65]} tone="#263442" />
+        <Building position={[1.72, 1.25, 1.2]} size={[0.75, 2.5, 0.72]} tone="#1D2A36" />
+        <Building position={[-0.1, 0.82, -2.35]} size={[0.7, 1.64, 0.65]} tone="#202D39" />
+      </group>
+    );
+  }
+  return (
+    <group>
+      <mesh position={[0.1, 0.98, -0.55]} castShadow receiveShadow>
+        <coneGeometry args={[0.9, 1.96, 7]} />
+        <meshStandardMaterial color="#34404A" roughness={0.96} flatShading />
+      </mesh>
+      <mesh position={[1.8, 0.82, 1.2]} castShadow receiveShadow>
+        <coneGeometry args={[0.82, 1.64, 7]} />
+        <meshStandardMaterial color="#27333D" roughness={0.98} flatShading />
+      </mesh>
+      <mesh position={[-2.8, 0.55, -1.6]} castShadow receiveShadow>
+        <coneGeometry args={[0.65, 1.1, 7]} />
+        <meshStandardMaterial color="#202C36" roughness={0.98} flatShading />
+      </mesh>
+    </group>
+  );
+}
+
+function Building({
+  position,
+  size,
+  tone,
+}: {
+  position: [number, number, number];
+  size: [number, number, number];
+  tone: string;
+}) {
+  const [width, height, depth] = size;
+  return (
+    <group position={position}>
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={size} />
+        <meshStandardMaterial color={tone} metalness={0.35} roughness={0.72} />
+      </mesh>
+      <mesh position={[0, height / 2 + 0.025, 0]} castShadow>
+        <boxGeometry args={[width * 0.88, 0.05, depth * 0.88]} />
+        <meshStandardMaterial color="#455564" metalness={0.46} roughness={0.58} />
+      </mesh>
+      {[-1, 0, 1].map((row) =>
+        [-1, 1].map((side) => (
+          <mesh key={`${row}-${side}`} position={[side * width * 0.24, row * 0.42, depth / 2 + 0.006]}>
+            <planeGeometry args={[width * 0.22, 0.17]} />
+            <meshStandardMaterial
+              color="#183149"
+              emissive="#0C2942"
+              emissiveIntensity={0.45}
+              metalness={0.38}
+              roughness={0.24}
+            />
+          </mesh>
+        )),
+      )}
     </group>
   );
 }
@@ -344,12 +453,16 @@ function CommunicationLink({
   from,
   to,
   active,
+  recovered,
+  quality,
   establishing,
   reducedMotion,
 }: {
   from: [number, number, number];
   to: [number, number, number];
   active: boolean;
+  recovered: boolean;
+  quality: number;
   establishing: boolean;
   reducedMotion: boolean;
 }) {
@@ -370,12 +483,21 @@ function CommunicationLink({
   const material = useMemo(
     () =>
       new MeshBasicMaterial({
-        color: active ? "#66B8FF" : establishing ? "#FBBF24" : "#617286",
+        color:
+          establishing || quality < 55
+            ? "#FBBF24"
+            : recovered
+              ? "#34D399"
+              : active
+                ? "#66B8FF"
+                : quality >= 15
+                  ? "#617286"
+                  : "#465260",
         transparent: true,
-        opacity: active ? 0.88 : establishing ? 0.78 : 0.22,
+        opacity: active ? 0.88 : establishing ? 0.78 : quality >= 15 ? 0.32 : 0.16,
         toneMapped: false,
       }),
-    [active],
+    [active, establishing, quality, recovered],
   );
   useEffect(
     () => () => {

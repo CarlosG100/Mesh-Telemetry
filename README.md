@@ -23,6 +23,25 @@ React Three Fiber, Three.js, Drei, and Framer Motion. The primary routes cover t
 architecture, procedural 3D demo, conceptual hardware explorer, simulated telemetry, development, testing, team,
 documentation, and C-Day presentation mode.
 
+## Simulation semantics
+
+The telemetry console runs a deterministic browser simulation. Entering the console starts it; leaving pauses it.
+While the D3 source is online, two packets are generated per simulated second. Each packet is either delivered or
+dropped, and generated, transmitted, delivered, dropped, loss, and modeled latency metrics come from those packet
+events. When D3 is offline, no source packets are generated. Packets are not buffered, so the pending count remains
+zero.
+
+An injected node failure is detected after the modeled five-second heartbeat timeout. The simulator then exposes
+neighbor discovery and link establishment as separate states, recalculates a viable path through the available graph,
+and measures total recovery through the first successful delivery. With default settings and no packet loss, D2's
+failure follows D3 → D1 → GS, with five seconds for timeout, one second for discovery, two seconds for establishment,
+and first delivery on the establishment tick. These are deterministic interface timings, not measured radio or
+aircraft performance.
+
+Urban and mountainous scenes use fixed illustrative obstacle boxes and link-quality penalties. A link remains
+available only when its modeled quality meets the simulator threshold. This geometric approximation is not a
+propagation model and does not predict real-world RF performance.
+
 ## Local development
 
 ```bash

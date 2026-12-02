@@ -6,6 +6,7 @@ import PacketExplorer from "../components/PacketExplorer";
 import ProblemToProof from "../components/ProblemToProof";
 import PrototypeEvidence from "../components/PrototypeEvidence";
 import ApplicationContext from "../components/ApplicationContext";
+import DroneHero from "../components/DroneHero";
 import type { NodeId } from "../simulation/meshSimulator";
 import { useSimulation } from "../simulation/SimulationContext";
 
@@ -32,25 +33,28 @@ export default function Home({ navOffset }: { navOffset: string }) {
           <div className="relative z-10 max-w-2xl">
             <p className="mb-6 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[#94A3B8] sm:text-xs">
               <span className="h-px w-8 bg-[#60A5FA]" />
-              Kennesaw State University · Senior Capstone · C-Day 2026
+              Kennesaw State University
+              <span className="hidden text-[#64748B] sm:inline">Computer Science Senior Capstone · C-Day 2026</span>
             </p>
             <h1
               id="hero-title"
-              className="max-w-3xl text-4xl font-semibold leading-[1.08] tracking-[-0.045em] sm:text-6xl xl:text-7xl"
+              className="max-w-3xl text-4xl font-semibold leading-[1.02] tracking-[-0.05em] sm:text-6xl xl:text-7xl"
             >
-              Distributed Mesh <span className="text-[#60A5FA]">Telemetry</span> &amp; Node Handoff
+              Distributed Mesh <span className="text-[#60A5FA]">Telemetry</span>
+              <br />
+              &amp; Node Handoff
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-[#94A3B8] sm:text-lg">
-              A resilient multi-drone communication system designed to maintain telemetry connectivity through
-              distributed networking and dynamic node handoff.
+              A resilient multi-drone communication system designed to maintain telemetry connectivity when individual
+              network nodes become unavailable.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/demo" className="button-primary">
-                Launch interactive demo <ArrowRight size={16} aria-hidden="true" />
+                Launch Interactive Demo <ArrowRight size={16} aria-hidden="true" />
               </Link>
-              <Link to="/architecture" className="button-secondary">
-                Explore the system
-              </Link>
+              <a href="#technology" className="button-secondary">
+                Discover Our Technology
+              </a>
             </div>
             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-xs text-[#94A3B8]">
               <a
@@ -67,53 +71,16 @@ export default function Home({ navOffset }: { navOffset: string }) {
                 target="_blank"
                 rel="noreferrer"
               >
-                Source code <ArrowRight size={13} aria-hidden="true" />
+                Explore GitHub <ArrowRight size={13} aria-hidden="true" />
               </a>
-            </div>
-            <div className="mt-12 grid max-w-xl grid-cols-3 border-y border-[#243244] py-4">
-              <HeroFact value="D1 · D2 · D3" label="Air nodes" />
-              <HeroFact value="LoRa / MAVLink" label="Telemetry path" />
-              <HeroFact value="Team RED" label="CS capstone" />
             </div>
           </div>
 
           <div className="relative min-w-0">
-            <Suspense
-              fallback={
-                <div className="grid h-[420px] place-items-center rounded-xl border border-[#243244] bg-[#0F1720] font-mono text-xs text-[#94A3B8]">
-                  Loading local aircraft model…
-                </div>
-              }
-            >
-              <MeshNetworkScene
-                className="h-[390px] sm:h-[500px] lg:h-[620px]"
-                nodes={nodeStatus}
-                route={simulation.route}
-                pendingRoute={simulation.pendingRoute}
-                status={simulation.networkStatus}
-                selectedNode={selectedNode}
-                onSelectNode={setSelectedNode}
-              />
-            </Suspense>
-            <div
-              aria-label="Select a network node"
-              className="absolute left-3 top-3 z-10 flex gap-1 rounded border border-[#243244] bg-[#0F1720]/95 p-1"
-            >
-              {(["D3", "D2", "D1", "GS"] as NodeId[]).map((node) => (
-                <button
-                  key={node}
-                  className={`rounded px-2 py-1.5 font-mono text-[10px] transition-colors ${selectedNode === node ? "bg-[#60A5FA] text-[#080C12]" : "text-[#94A3B8] hover:bg-[#141C26]"}`}
-                  onClick={() => setSelectedNode(node)}
-                  aria-label={`Select ${node}`}
-                  aria-pressed={selectedNode === node}
-                >
-                  {node}
-                </button>
-              ))}
-            </div>
+            <DroneHero />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-[#64748B]">
-              <span>Conceptual visualization · not a physical aircraft CAD model</span>
-              <span>Selected node: {selectedNode}</span>
+              <span>Conceptual 3D representation · not a physical aircraft CAD model</span>
+              <span>Drag to orbit · scroll to zoom</span>
             </div>
           </div>
           <a
@@ -158,10 +125,50 @@ export default function Home({ navOffset }: { navOffset: string }) {
       </section>
 
       <HowItWorks />
+      <section className="mx-auto grid max-w-[1440px] gap-8 px-5 py-14 sm:px-8 lg:grid-cols-[.8fr_1.2fr] lg:items-center lg:py-20">
+        <div>
+          <p className="eyebrow">03 · Resilient by design</p>
+          <h2 className="mt-4 max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">
+            When a relay drops, the route can change.
+          </h2>
+          <p className="mt-5 max-w-xl text-sm leading-7 text-[#94A3B8]">
+            In the browser model, nodes monitor simulated heartbeats, remove unavailable links, and search the remaining
+            graph for a path to the ground station. This is an illustrative network simulation, not physical flight
+            telemetry.
+          </p>
+          <Link to="/demo" className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[#60A5FA]">
+            Run the relay-failure scenario <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+        <Suspense
+          fallback={
+            <div className="grid h-[380px] place-items-center rounded-xl border border-[#243244] bg-[#0F1720] font-mono text-xs text-[#94A3B8]">
+              Loading mesh visualization…
+            </div>
+          }
+        >
+          <MeshNetworkScene
+            className="h-[340px] sm:h-[430px]"
+            nodes={nodeStatus}
+            route={simulation.route}
+            pendingRoute={simulation.pendingRoute}
+            status={simulation.networkStatus}
+            environment={simulation.environment}
+            obstaclesEnabled={simulation.obstaclesEnabled}
+            links={simulation.links}
+            selectedNode={selectedNode}
+            onSelectNode={setSelectedNode}
+          />
+        </Suspense>
+      </section>
       <PacketExplorer />
       <ProblemToProof />
 
-      <section className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:py-24" aria-labelledby="technology-title">
+      <section
+        id="technology"
+        className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:py-24"
+        aria-labelledby="technology-title"
+      >
         <p className="eyebrow">02 · System elements</p>
         <h2 id="technology-title" className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
           Flight control stays separate. Telemetry moves across the mesh.
@@ -208,15 +215,6 @@ export default function Home({ navOffset }: { navOffset: string }) {
           </div>
         </div>
       </section>
-    </div>
-  );
-}
-
-function HeroFact({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="pr-3">
-      <p className="font-mono text-xs text-[#F1F5F9] sm:text-sm">{value}</p>
-      <p className="mt-1 text-[10px] text-[#64748B]">{label}</p>
     </div>
   );
 }

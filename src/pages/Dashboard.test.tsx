@@ -15,12 +15,12 @@ describe("simulated telemetry console", () => {
         <Dashboard />
       </SimulationProvider>,
     );
-    expect(screen.getByText("Packets sent").nextElementSibling).toHaveTextContent("0");
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    expect(screen.getByText("Packets generated").nextElementSibling).toHaveTextContent("0");
+    expect(screen.getByRole("button", { name: "Running" })).toBeInTheDocument();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2000);
     });
-    expect(screen.getByText("Packets sent").nextElementSibling).toHaveTextContent("4");
+    expect(screen.getByText("Packets generated").nextElementSibling).toHaveTextContent("4");
     expect(screen.getByText("Packet delivery").nextElementSibling).not.toHaveTextContent("—");
   });
 
@@ -31,12 +31,11 @@ describe("simulated telemetry console", () => {
         <Dashboard />
       </SimulationProvider>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
     fireEvent.click(screen.getByRole("button", { name: "Disconnect D2" }));
     await act(async () => {
       await vi.advanceTimersByTimeAsync(4000);
     });
-    expect(screen.getByText(/Failure detection pending/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Heartbeat timeout pending/).length).toBeGreaterThan(0);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1000);
     });
@@ -45,7 +44,7 @@ describe("simulated telemetry console", () => {
       await vi.advanceTimersByTimeAsync(3000);
     });
     expect(screen.getByTitle("D3 → D1 → GS")).toBeInTheDocument();
-    expect(screen.getByText(/heartbeat timeout after 5s/)).toBeInTheDocument();
+    expect(screen.getByText("Failure detection").nextElementSibling).toHaveTextContent("5s");
   });
 
   it("exports the generated simulated event log as CSV", async () => {
@@ -57,7 +56,6 @@ describe("simulated telemetry console", () => {
         <Dashboard />
       </SimulationProvider>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1000);
     });

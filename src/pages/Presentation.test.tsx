@@ -32,7 +32,7 @@ describe("C-Day presentation mode", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Go to stage 5: Node handoff" }));
     expect(screen.getByRole("heading", { name: "Node handoff" })).toBeInTheDocument();
-    expect(screen.getByText(/Simulated packets generated: 2 · Route: D3 → D1 → GS/)).toBeInTheDocument();
+    expect(screen.getByText(/Simulated packets generated: 18 · Route: D3 → D1 → GS/)).toBeInTheDocument();
   });
 
   it("discloses the unresolved timing definitions in the validation stage", () => {

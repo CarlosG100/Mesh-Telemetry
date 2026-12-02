@@ -3,8 +3,12 @@ import {
   createSimulation,
   exportSimulationCsv,
   getAvailableLinks,
+  getLinkQuality,
+  isEnvironmentId,
+  setEnvironment,
   setLinkQuality,
   setNodeConnection,
+  setObstaclesEnabled,
   setPacketLoss,
   setPacketRate,
   setRunning,
@@ -34,6 +38,11 @@ export default function SimulationConsole() {
     return () => document.removeEventListener("fullscreenchange", syncFullscreen);
   }, []);
 
+  useEffect(() => {
+    setSimulation((state) => (state.running ? state : setRunning(state, true)));
+    return () => setSimulation((state) => setRunning(state, false));
+  }, [setSimulation]);
+
   const packetEvents = useMemo(
     () =>
       simulation.events
@@ -42,18 +51,30 @@ export default function SimulationConsole() {
         .reverse(),
     [simulation.events],
   );
-  const deliveryRatio = simulation.sent === 0 ? null : Math.round((simulation.delivered / simulation.sent) * 1000) / 10;
+  const deliveryRatio =
+    simulation.generated === 0 ? null : Math.round((simulation.delivered / simulation.generated) * 1000) / 10;
   const meanLatency = simulation.delivered === 0 ? null : simulation.latencyTotalMs / simulation.delivered;
-  const packetLoss = simulation.sent === 0 ? null : (simulation.dropped / simulation.sent) * 100;
+  const packetLoss = simulation.generated === 0 ? null : (simulation.dropped / simulation.generated) * 100;
   const activeNodes = Object.values(simulation.nodes).filter((node) => node.connected && node.detected).length;
   const availableLinks = getAvailableLinks(simulation).length;
+  const automaticResume = simulation.events[0]?.message.startsWith("Simulation resumed automatically") ?? false;
+  const activeRouteLabel =
+    simulation.networkStatus === "Heartbeat timeout pending"
+      ? "Awaiting heartbeat timeout"
+      : simulation.networkStatus === "Failure detected" || simulation.networkStatus === "Discovering alternative route"
+        ? "Recalculating route"
+        : simulation.networkStatus === "Establishing connection"
+          ? "Establishing alternate connection"
+          : simulation.route.length
+            ? simulation.route.join(" → ")
+            : "No viable route";
   const signalQuality =
     simulation.route.length < 2
       ? null
       : Math.min(
           ...simulation.route.slice(0, -1).map((node, index) => {
             const next = simulation.route[index + 1]!;
-            return simulation.links[[node, next].sort().join("-")] ?? 0;
+            return getLinkQuality(simulation, node, next);
           }),
         );
 
@@ -103,6 +124,13 @@ export default function SimulationConsole() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <button
+              className="console-button border-[#60A5FA]/50 text-[#BFDBFE]"
+              disabled={!simulation.nodes.D2.connected}
+              onClick={() => setSimulation((state) => setNodeConnection(state, "D2", false))}
+            >
+              {simulation.nodes.D2.connected ? "Simulate relay failure" : "Relay failure injected"}
+            </button>
             <button className="console-button" onClick={() => setSimulation((state) => setRunning(state, true))}>
               {simulation.running ? "Running" : simulation.elapsedSeconds > 0 ? "Resume" : "Start"}
             </button>
@@ -111,6 +139,20 @@ export default function SimulationConsole() {
             </button>
             <button className="console-button" onClick={reset}>
               Reset
+            </button>
+            <button
+              className="console-button"
+              onClick={() => {
+                setSimulation((state) => {
+                  let restored = state;
+                  for (const id of ["D1", "D2", "D3"] as const) {
+                    if (!restored.nodes[id].connected) restored = setNodeConnection(restored, id, true);
+                  }
+                  return setRunning(restored, true);
+                });
+              }}
+            >
+              Restore network
             </button>
             <button className="console-button" onClick={exportCsv}>
               Export CSV
@@ -129,15 +171,18 @@ export default function SimulationConsole() {
             {fullscreenError}
           </p>
         )}
+        {automaticResume && (
+          <p role="status" className="mb-4 border-l-2 border-[#60A5FA] bg-[#102033] px-3 py-2 text-xs text-[#BFDBFE]">
+            A node failure was injected while paused. The simulation resumed automatically to process heartbeats and
+            route recovery.
+          </p>
+        )}
 
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(290px,.75fr)]">
           <div className="space-y-5">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               <Metric label="Network status" value={simulation.networkStatus} />
-              <Metric
-                label="Active route"
-                value={simulation.route.length ? simulation.route.join(" → ") : "Partitioned"}
-              />
+              <Metric label="Active route" value={activeRouteLabel} />
               <Metric label="Active nodes / links" value={`${activeNodes} / ${availableLinks}`} />
               <Metric label="Packet delivery" value={deliveryRatio === null ? "—" : `${deliveryRatio}%`} />
               <Metric label="Handoffs" value={String(simulation.handoffCount)} />
@@ -145,12 +190,32 @@ export default function SimulationConsole() {
                 label="Recovery time"
                 value={simulation.recoveryTimeSeconds === null ? "—" : `${simulation.recoveryTimeSeconds}s`}
               />
+              <Metric
+                label="Failure detection"
+                value={simulation.failureDetectionSeconds === null ? "—" : `${simulation.failureDetectionSeconds}s`}
+              />
+              <Metric
+                label="Route discovery"
+                value={simulation.routeDiscoverySeconds === null ? "—" : `${simulation.routeDiscoverySeconds}s`}
+              />
+              <Metric
+                label="Route establishment"
+                value={simulation.routeEstablishmentSeconds === null ? "—" : `${simulation.routeEstablishmentSeconds}s`}
+              />
+              <Metric
+                label="First packet after route"
+                value={
+                  simulation.firstPacketDeliverySeconds === null ? "—" : `${simulation.firstPacketDeliverySeconds}s`
+                }
+              />
               <Metric label="Packet loss" value={packetLoss === null ? "—" : `${packetLoss.toFixed(1)}%`} />
               <Metric
                 label="Mean modeled latency"
                 value={meanLatency === null ? "—" : `${meanLatency.toFixed(1)} ms`}
               />
-              <Metric label="Packets sent" value={String(simulation.sent)} />
+              <Metric label="Packets generated" value={String(simulation.generated)} />
+              <Metric label="Packets transmitted" value={String(simulation.transmitted)} />
+              <Metric label="Packets pending" value={String(simulation.pendingPackets)} />
             </div>
 
             <MeshNetworkScene
@@ -164,6 +229,9 @@ export default function SimulationConsole() {
               route={simulation.route}
               pendingRoute={simulation.pendingRoute}
               status={simulation.networkStatus}
+              environment={simulation.environment}
+              obstaclesEnabled={simulation.obstaclesEnabled}
+              links={simulation.links}
               onSelectNode={setSelectedNode}
             />
             <p className="mt-2 text-right font-mono text-[10px] text-[#64748B]">Selected node: {selectedNode}</p>
@@ -174,13 +242,13 @@ export default function SimulationConsole() {
                 <p className="font-mono text-[10px] text-[#94A3B8]">
                   {packetEvents.length
                     ? `Latest ${packetEvents.length} packets · ${simulation.elapsedSeconds}s simulated`
-                    : "Start the simulation to generate packets"}
+                    : "Waiting for telemetry generation"}
                 </p>
               </div>
               <div
                 className="flex h-24 items-end gap-1 border-b border-l border-[#243244] px-2"
                 role="img"
-                aria-label={`Packet outcomes: ${simulation.delivered} delivered, ${simulation.dropped} dropped out of ${simulation.sent} generated`}
+                aria-label={`Packet outcomes: ${simulation.delivered} delivered, ${simulation.dropped} dropped out of ${simulation.generated} generated`}
               >
                 {packetEvents.length ? (
                   packetEvents.map((event) => {
@@ -254,8 +322,8 @@ export default function SimulationConsole() {
               </div>
               <p className="mt-3 text-[10px] leading-relaxed text-[#94A3B8]">
                 Heartbeat loss is detected after five simulated seconds.{" "}
-                {!simulation.nodes.D2.connected && simulation.nodes.D2.detected
-                  ? "Failure detection pending; the current primary route is not yet considered recovered."
+                {simulation.networkStatus === "Heartbeat timeout pending"
+                  ? "Heartbeat timeout pending; packet generation continues and packets without a valid route are counted as dropped."
                   : signalQuality === null
                     ? "No route currently reaches the ground station."
                     : `Weakest active route link: ${signalQuality}%.`}
@@ -264,6 +332,37 @@ export default function SimulationConsole() {
 
             <section className="rounded border border-[#243244] bg-[#0F1720] p-4">
               <h2 className="mb-4 text-sm font-semibold">Simulation controls</h2>
+              <label className="mb-4 block text-xs text-[#94A3B8]">
+                Illustrative 3D environment
+                <select
+                  className="mt-2 block w-full rounded border border-[#243244] bg-[#080C12] px-2 py-2 text-xs text-[#F1F5F9]"
+                  value={simulation.environment}
+                  onChange={(event) => {
+                    const environment = event.currentTarget.value;
+                    if (isEnvironmentId(environment)) {
+                      setSimulation((state) => setEnvironment(state, environment));
+                    }
+                  }}
+                  aria-label="Illustrative 3D environment"
+                >
+                  <option value="open-field">Open field · baseline</option>
+                  <option value="urban">Urban · building obstruction</option>
+                  <option value="mountainous">Mountainous · terrain obstruction</option>
+                </select>
+              </label>
+              <label className="mb-5 flex items-center justify-between gap-3 text-xs text-[#94A3B8]">
+                Model obstacle attenuation
+                <input
+                  type="checkbox"
+                  checked={simulation.obstaclesEnabled}
+                  onChange={(event) => setSimulation((state) => setObstaclesEnabled(state, event.target.checked))}
+                  aria-label="Model obstacle attenuation"
+                  className="accent-[#60A5FA]"
+                />
+              </label>
+              <p className="-mt-3 mb-4 text-[10px] leading-relaxed text-[#64748B]">
+                Illustrative distance and line-of-sight penalties; not measured radio propagation data.
+              </p>
               <Slider
                 label="Signal strength"
                 value={Math.min(...Object.values(simulation.links))}

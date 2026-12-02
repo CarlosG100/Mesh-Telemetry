@@ -101,7 +101,7 @@ export default function Presentation() {
       ),
     [simulation.nodes],
   );
-  const packets = simulation.sent;
+  const packets = simulation.generated;
 
   return (
     <main
@@ -145,6 +145,9 @@ export default function Presentation() {
               route={simulation.route}
               pendingRoute={simulation.pendingRoute}
               status={simulation.networkStatus}
+              environment={simulation.environment}
+              obstaclesEnabled={simulation.obstaclesEnabled}
+              links={simulation.links}
             />
             <div className="mt-3 flex items-center justify-between gap-3 font-mono text-[9px] uppercase tracking-wider text-[#64748B]">
               <span>Conceptual 3D scene · interactive with mouse or touch</span>
