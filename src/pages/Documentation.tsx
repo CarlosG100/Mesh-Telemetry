@@ -8,6 +8,7 @@ type Doc = {
   category: string;
   size: string;
   href?: string;
+  external?: boolean;
 };
 
 const REPOSITORY_URL = "https://github.com/Drones-dev/ANDY-8";
@@ -141,6 +142,16 @@ const docs: Doc[] = [
     category: "Final Delivery",
     size: "1.4 MB",
     href: `${import.meta.env.BASE_URL}documents/ANDY8_Mesh_Telemetry_Deck.pdf`,
+  },
+  {
+    title: "C-Day 2026 Research Poster",
+    desc: "Official Kennesaw State University C-Day research poster.",
+    type: "PDF",
+    updated: "C-Day 2026",
+    category: "Final Delivery",
+    size: "External",
+    href: "https://cmt3.research.microsoft.com/api/CDAY2026/Files/435",
+    external: true,
   },
   {
     title: "Demonstration Video",
@@ -328,13 +339,13 @@ function DocCard({ doc }: { doc: Doc }) {
         {available ? (
           <a
             href={href}
-            target={doc.type === "REPO" ? "_blank" : undefined}
-            rel={doc.type === "REPO" ? "noopener noreferrer" : undefined}
-            download={doc.type === "REPO" ? undefined : true}
+            target={doc.type === "REPO" || doc.external ? "_blank" : undefined}
+            rel={doc.type === "REPO" || doc.external ? "noopener noreferrer" : undefined}
+            download={doc.type === "REPO" || doc.external ? undefined : true}
             className="text-xs font-mono text-[#2491FF] hover:text-[#70B7FF]"
             aria-label={`View ${doc.title}`}
           >
-            {doc.type === "REPO" ? "View →" : "Download ↓"}
+            {doc.type === "REPO" || doc.external ? "View →" : "Download ↓"}
           </a>
         ) : (
           <span className="text-xs font-mono text-[#7F93AA]" aria-label={`${doc.title} is not yet available`}>

@@ -46,7 +46,7 @@ export default function TeamPage({ navOffset }: { navOffset: string }) {
             People
           </p>
           <h1 className="text-3xl sm:text-4xl font-bold mb-3" style={{ color: "#F8FAFC" }}>
-            Meet the ANDY-8 RED Team
+            Meet Team RED
           </h1>
           <p className="text-base" style={{ color: "#A9B8CA" }}>
             Five engineers · CS 4850 Senior Project · Fall 2026
@@ -72,7 +72,7 @@ export default function TeamPage({ navOffset }: { navOffset: string }) {
               >
                 <img
                   src={`${import.meta.env.BASE_URL}${photo}`}
-                  alt={`${name} — ANDY-8 RED team member`}
+                  alt={`${name} — Team RED member`}
                   className="absolute inset-0 w-full h-full object-contain object-center"
                   style={{ backgroundColor: `${color}10` }}
                   loading="lazy"

@@ -1,42 +1,70 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import Dashboard from "./Dashboard";
+import { SimulationProvider } from "../simulation/SimulationContext";
 
-vi.mock("recharts", () => ({
-  CartesianGrid: () => null,
-  Line: () => null,
-  LineChart: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  ReferenceLine: () => null,
-  ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  Tooltip: () => null,
-  XAxis: () => null,
-  YAxis: () => null,
-}));
-
-describe("Dashboard relay simulation", () => {
-  it("toggles between recovered-failure and normal operation states", () => {
-    render(<Dashboard navOffset="" />);
-
-    expect(screen.getByText("Relay failure recovered")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "RESET ALL NODES" }));
-
-    expect(screen.getAllByText("All nodes online").length).toBeGreaterThan(0);
-    expect(screen.getByText(/Normal route active/)).toBeInTheDocument();
-    expect(screen.getByText("N/A")).toBeInTheDocument();
-    expect(screen.getByText("No failure injected")).toBeInTheDocument();
+describe("simulated telemetry console", () => {
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
-  it("updates the selected software simulation run", () => {
-    render(<Dashboard navOffset="" />);
-    fireEvent.change(screen.getByLabelText("Select software simulation run"), { target: { value: "10" } });
-    expect(screen.getByText("Illustrative data — Run #10")).toBeInTheDocument();
+  it("generates packets and updates delivery metrics from simulation state", async () => {
+    vi.useFakeTimers();
+    render(
+      <SimulationProvider>
+        <Dashboard />
+      </SimulationProvider>,
+    );
+    expect(screen.getByText("Packets sent").nextElementSibling).toHaveTextContent("0");
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+    expect(screen.getByText("Packets sent").nextElementSibling).toHaveTextContent("4");
+    expect(screen.getByText("Packet delivery").nextElementSibling).not.toHaveTextContent("—");
   });
 
-  it("changes the timeline when the failure is cleared", () => {
-    render(<Dashboard navOffset="" />);
-    expect(screen.getByText(/Relay node stopped responding/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "RESET ALL NODES" }));
-    expect(screen.queryByText(/Relay node stopped responding/)).not.toBeInTheDocument();
-    expect(screen.getByText(/No heartbeat timeouts/)).toBeInTheDocument();
+  it("waits for the heartbeat timeout before selecting a valid relay-failure route", async () => {
+    vi.useFakeTimers();
+    render(
+      <SimulationProvider>
+        <Dashboard />
+      </SimulationProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    fireEvent.click(screen.getByRole("button", { name: "Disconnect D2" }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(4000);
+    });
+    expect(screen.getByText(/Failure detection pending/)).toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    expect(screen.getByText("Network status").nextElementSibling).toHaveTextContent("Failure detected");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    expect(screen.getByTitle("D3 → D1 → GS")).toBeInTheDocument();
+    expect(screen.getByText(/heartbeat timeout after 5s/)).toBeInTheDocument();
+  });
+
+  it("exports the generated simulated event log as CSV", async () => {
+    vi.useFakeTimers();
+    const createObjectURL = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:simulation");
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    render(
+      <SimulationProvider>
+        <Dashboard />
+      </SimulationProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Export CSV" }));
+    expect(createObjectURL).toHaveBeenCalledOnce();
+    expect(click).toHaveBeenCalledOnce();
+    createObjectURL.mockRestore();
+    click.mockRestore();
   });
 });

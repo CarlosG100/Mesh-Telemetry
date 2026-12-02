@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">Distributed Mesh Telemetry and Node Handoff</title>
+  <desc id="description">Kennesaw State University C-Day 2026 senior capstone, Team RED.</desc>
+  <defs>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#243244" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#080c12"/>
+  <rect width="1200" height="630" fill="url(#grid)" opacity=".55"/>
+  <path d="M760 315H930M930 315l110-100M930 315l110 100" fill="none" stroke="#60a5fa" stroke-width="4"/>
+  <g fill="#0f1720" stroke="#60a5fa" stroke-width="3">
+    <circle cx="760" cy="315" r="44"/><circle cx="930" cy="315" r="44"/>
+    <circle cx="1040" cy="215" r="44"/><circle cx="1040" cy="415" r="44"/>
+  </g>
+  <g fill="#f1f5f9" font-family="Arial, sans-serif" font-size="21" font-weight="700" text-anchor="middle">
+    <text x="760" y="323">D3</text><text x="930" y="323">D2</text>
+    <text x="1040" y="223">D1</text><text x="1040" y="423">GS</text>
+  </g>
+  <g fill="#94a3b8" font-family="Arial, sans-serif" font-size="18" letter-spacing="3">
+    <text x="82" y="120">KENNESAW STATE UNIVERSITY · C-DAY 2026 · TEAM RED</text>
+  </g>
+  <g fill="#f1f5f9" font-family="Arial, sans-serif" font-weight="700">
+    <text x="80" y="245" font-size="52">Distributed Mesh</text>
+    <text x="80" y="310" font-size="52">Telemetry &amp;</text>
+    <text x="80" y="375" font-size="52">Node Handoff</text>
+  </g>
+  <text x="82" y="435" fill="#94a3b8" font-family="Arial, sans-serif" font-size="22">Computer Science Senior Capstone</text>
+</svg>

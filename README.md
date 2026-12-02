@@ -1,36 +1,47 @@
-# ANDY 8
+# Distributed Mesh Telemetry & Node Handoff
 
-ANDY 8 is a Fall 2026 senior-project website documenting a fault-tolerant, three-drone telemetry mesh. The system design uses PX4 on a MicroAir743v2 flight controller, ESP32-S3 communications nodes, SX1262 LoRa radios, and MAVLink telemetry.
+Kennesaw State University · Computer Science Senior Capstone · C-Day 2026 · Team RED
 
-The website includes:
+This project explores resilient telemetry routing across three aircraft nodes and a ground station. Its documented
+hardware/software stack includes PX4 on a MicroAir743v2 flight controller, MAVLink telemetry, ESP32-S3 mesh nodes,
+SX1262 LoRa radios, and a ground-station receiver.
 
-- An animated system walkthrough and interactive 3D design visualization
-- Network architecture, message flow, and relay-failure recovery views
-- A clearly labeled software-simulation dashboard with CSV export
-- Development, testing, documentation, and team pages
+The website's interactive network is a deterministic browser-side teaching model. It is not connected to physical
+aircraft and does not issue flight or radio commands. Full physical three-drone validation remains incomplete in the
+available project evidence. The prototype material's approximately four-second reroute statement and five-second
+heartbeat timeout describe different timing definitions and are not represented as one measured value here.
 
-## Live sites
+## Website
 
 - GitHub Pages: <https://drones-dev.github.io/ANDY-8/>
-- Private project preview: <https://andy-8-project.gadimani.chatgpt.site/>
+- Repository: <https://github.com/Drones-dev/ANDY-8>
+- Organization: <https://github.com/Drones-dev>
+- Official C-Day research poster: <https://cmt3.research.microsoft.com/api/CDAY2026/Files/435>
+
+The site preserves the repository and deployment URL. It uses React, TypeScript, Vite, React Router's `HashRouter`,
+React Three Fiber, Three.js, Drei, and Framer Motion. The primary routes cover the home page, project overview,
+architecture, procedural 3D demo, conceptual hardware explorer, simulated telemetry, development, testing, team,
+documentation, and C-Day presentation mode.
 
 ## Local development
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Quality checks:
 
 ```bash
-npm run typecheck
-npm run lint
-npm test
-npm run build
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm format:check
+pnpm build
 ```
 
-The dashboard values are illustrative software-simulation outputs, not physical flight-test evidence. Measured results should replace them only after controlled trials are completed and documented.
+The GitHub Pages workflow builds with the `/ANDY-8/` base path. The browser simulator generates its own packet events,
+metrics, and CSV export; these values must not be described as physical test results.
 
 ## License
 
