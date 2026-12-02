@@ -6,10 +6,10 @@ import {
   getAvailableLinks,
   getLinkQuality,
   HEARTBEAT_TIMEOUT_SECONDS,
+  LINK_THRESHOLD,
   setEnvironment,
   setLinkQuality,
   setNodeConnection,
-  setObstaclesEnabled,
   setPacketLoss,
 } from "./meshSimulator";
 
@@ -170,21 +170,28 @@ describe("mesh simulation", () => {
     const urban = setEnvironment(open, "urban");
     const mountainous = setEnvironment(open, "mountainous");
     expect(getLinkQuality(open, "D3", "D1")).toBeGreaterThan(15);
-    expect(getLinkQuality(urban, "D3", "D1")).toBeLessThan(15);
-    expect(getLinkQuality(mountainous, "D3", "D1")).toBeLessThan(15);
+    expect(getLinkQuality(urban, "D3", "D1")).toBeGreaterThanOrEqual(LINK_THRESHOLD);
+    expect(getLinkQuality(urban, "D3", "D1")).toBeLessThan(getLinkQuality(open, "D3", "D1"));
+    expect(getLinkQuality(mountainous, "D3", "D1")).toBeGreaterThanOrEqual(LINK_THRESHOLD);
+    expect(getLinkQuality(mountainous, "D3", "D1")).toBeLessThan(getLinkQuality(open, "D3", "D1"));
     expect(getLinkQuality(urban, "D3", "D2")).toBeGreaterThan(15);
     expect(getLinkQuality(urban, "D2", "D1")).toBeGreaterThan(15);
   });
 
-  it("partitions when an urban obstruction removes the only alternate relay link and recovers when cleared", () => {
+  it("recovers through the degraded alternate route when an urban relay fails", () => {
     let simulation = setEnvironment(createSimulation(), "urban");
     simulation = setNodeConnection(simulation, "D2", false);
-    simulation = advanceSimulation(simulation, HEARTBEAT_TIMEOUT_SECONDS + 4);
-    expect(simulation.networkStatus).toBe("Network partitioned");
+    simulation = advanceSimulation(simulation, HEARTBEAT_TIMEOUT_SECONDS + 3);
+    expect(simulation.networkStatus).toBe("Communication recovered");
+    expect(simulation.route).toEqual(["D3", "D1", "GS"]);
     expect(simulation.generated).toBeGreaterThan(simulation.delivered);
     expect(simulation.dropped).toBeGreaterThan(0);
+  });
 
-    simulation = advanceSimulation(setObstaclesEnabled(simulation, false), 3);
+  it("recovers through the degraded alternate route when a mountainous relay fails", () => {
+    let simulation = setEnvironment(createSimulation(), "mountainous");
+    simulation = setNodeConnection(simulation, "D2", false);
+    simulation = advanceSimulation(simulation, HEARTBEAT_TIMEOUT_SECONDS + 3);
     expect(simulation.networkStatus).toBe("Communication recovered");
     expect(simulation.route).toEqual(["D3", "D1", "GS"]);
   });

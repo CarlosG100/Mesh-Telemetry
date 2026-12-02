@@ -76,12 +76,14 @@ const nodePositions: Record<NodeId, [number, number, number]> = {
 type ObstacleBounds = { min: [number, number, number]; max: [number, number, number]; attenuation: number };
 const environmentObstacles: Record<Exclude<EnvironmentId, "open-field">, ObstacleBounds[]> = {
   urban: [
-    { min: [-0.025, 0, -0.825], max: [0.725, 3.2, -0.175], attenuation: 72 },
-    { min: [1.35, 0, 0.85], max: [2.1, 2.8, 1.55], attenuation: 55 },
+    // Obstructions attenuate the link, but do not create an artificial hard cut.
+    // The alternate D3 → D1 path must remain usable so the mesh can recover.
+    { min: [-0.025, 0, -0.825], max: [0.725, 3.2, -0.175], attenuation: 46 },
+    { min: [1.35, 0, 0.85], max: [2.1, 2.8, 1.55], attenuation: 40 },
   ],
   mountainous: [
-    { min: [-0.3, 0, -0.8], max: [0.5, 1.55, -0.2], attenuation: 62 },
-    { min: [1.3, 0, 0.9], max: [2.05, 2.1, 1.5], attenuation: 46 },
+    { min: [-0.3, 0, -0.8], max: [0.5, 1.55, -0.2], attenuation: 44 },
+    { min: [1.3, 0, 0.9], max: [2.05, 2.1, 1.5], attenuation: 36 },
   ],
 };
 
