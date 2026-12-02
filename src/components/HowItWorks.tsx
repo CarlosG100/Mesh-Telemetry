@@ -44,7 +44,7 @@ export default function HowItWorks() {
             Animated system walkthrough
           </p>
           <h2 id="how-it-works-title" className="text-3xl sm:text-4xl font-bold text-[#F8FAFC] mb-4">
-            How ANDY 8 works
+            How ANDY-8 works
           </h2>
           <p className="text-[#A9B8CA] leading-relaxed">
             Follow one telemetry message from the remote aircraft to the ground station—and see what changes when the

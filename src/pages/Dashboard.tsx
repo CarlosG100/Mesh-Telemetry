@@ -195,7 +195,7 @@ export default function Dashboard({ navOffset }: { navOffset: string }) {
   const [nodeFilter, setNodeFilter] = useState("ALL");
   const [typeFilter, setTypeFilter] = useState<"ALL" | EventType>("ALL");
   const [exportConfirm, setExportConfirm] = useState(false);
-  const [scenario, setScenario] = useState<"normal" | "failure">("failure");
+  const [scenario, setScenario] = useState<"normal" | "failure">("normal");
   const [trial, setTrial] = useState("09");
   const nodes = nodeStates[scenario];
   const metrics = metricStates[scenario];
@@ -205,7 +205,7 @@ export default function Dashboard({ navOffset }: { navOffset: string }) {
 
   const exportReport = () => {
     const rows: (string | number)[][] = [
-      ["ANDY 8 Software Simulation Run", `#${trial}`],
+      ["ANDY-8 Software Simulation Run", `#${trial}`],
       ["Scenario", scenario === "failure" ? "Drone 2 offline — route recovered" : "All nodes online"],
       ["Active route", scenario === "failure" ? "D3 → D1 → Ground Station" : "D3 → D2 → D1 → Ground Station"],
       ["Data notice", "Illustrative software simulation — not physical flight telemetry"],
@@ -334,7 +334,7 @@ export default function Dashboard({ navOffset }: { navOffset: string }) {
               </svg>
             </button>
             <h1 className="font-semibold text-sm" style={{ color: "#F8FAFC" }}>
-              {sidebarLinks.find((l) => l.id === activeSection)?.label ?? "Dashboard"}
+              {sidebarLinks.find((l) => l.id === activeSection)?.label ?? "Interactive Demo"}
             </h1>
             <span
               className="hidden md:inline text-[10px] font-mono px-2 py-1 rounded border"
@@ -446,7 +446,7 @@ export default function Dashboard({ navOffset }: { navOffset: string }) {
               ) : (
                 <RotateCcw size={14} aria-hidden="true" />
               )}
-              {scenario === "normal" ? "TRIGGER RELAY FAILURE" : "RESET ALL NODES"}
+              {scenario === "normal" ? "DEMONSTRATE RELAY FAILURE" : "RESET ALL NODES"}
             </button>
           </section>
           {/* Overview / Node Health */}

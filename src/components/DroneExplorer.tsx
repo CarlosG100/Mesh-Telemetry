@@ -38,7 +38,7 @@ export default function DroneExplorer() {
         <div>
           <p className="text-[10px] font-mono uppercase tracking-[0.22em] mb-3 text-[#70B7FF]">Interactive 3D design</p>
           <h2 id="explorer-title" className="text-3xl sm:text-4xl font-bold text-[#F8FAFC] mb-4">
-            Inside an ANDY 8 node
+            Inside an ANDY-8 node
           </h2>
           <p className="text-[#A9B8CA] leading-relaxed max-w-2xl mb-7">
             Explore the layered communications stack. The render is a design visualization; final mounting and wiring
@@ -51,7 +51,7 @@ export default function DroneExplorer() {
             />
             <motion.img
               src={image}
-              alt="3D exploded visualization of the ANDY 8 quadcopter communications stack"
+              alt="3D exploded visualization of the ANDY-8 quadcopter communications stack"
               className="relative w-full h-full min-h-[390px] object-cover object-center"
               animate={reduced ? undefined : { y: [0, -7, 0], rotateY: [-1.5, 1.5, -1.5] }}
               transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}

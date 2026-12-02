@@ -14,16 +14,15 @@ vi.mock("recharts", () => ({
 }));
 
 describe("Dashboard relay simulation", () => {
-  it("toggles between recovered-failure and normal operation states", () => {
+  it("starts nominal and demonstrates relay recovery on demand", () => {
     render(<Dashboard navOffset="" />);
 
-    expect(screen.getByText("Relay failure recovered")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "RESET ALL NODES" }));
-
     expect(screen.getAllByText("All nodes online").length).toBeGreaterThan(0);
-    expect(screen.getByText(/Normal route active/)).toBeInTheDocument();
-    expect(screen.getByText("N/A")).toBeInTheDocument();
-    expect(screen.getByText("No failure injected")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "DEMONSTRATE RELAY FAILURE" }));
+
+    expect(screen.getByText("Relay failure recovered")).toBeInTheDocument();
+    expect(screen.getByText(/D2 is offline/)).toBeInTheDocument();
+    expect(screen.getByText("≈4s")).toBeInTheDocument();
   });
 
   it("updates the selected software simulation run", () => {
@@ -34,6 +33,8 @@ describe("Dashboard relay simulation", () => {
 
   it("changes the timeline when the failure is cleared", () => {
     render(<Dashboard navOffset="" />);
+    expect(screen.queryByText(/Relay node stopped responding/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "DEMONSTRATE RELAY FAILURE" }));
     expect(screen.getByText(/Relay node stopped responding/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "RESET ALL NODES" }));
     expect(screen.queryByText(/Relay node stopped responding/)).not.toBeInTheDocument();

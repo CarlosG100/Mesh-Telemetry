@@ -16,11 +16,11 @@ export default function Footer() {
                 A8
               </div>
               <span className="font-bold text-base" style={{ color: "#F8FAFC" }}>
-                ANDY 8
+                ANDY-8
               </span>
             </div>
             <p className="text-sm leading-relaxed mb-1" style={{ color: "#A9B8CA" }}>
-              Distributed Mesh Telemetry &amp; Node Hand-off
+              Distributed Mesh Telemetry &amp; Node Handoff
             </p>
             <p className="text-xs font-mono" style={{ color: "rgba(169,184,202,0.6)" }}>
               CS 4850 Senior Project · Fall 2026
@@ -72,7 +72,7 @@ export default function Footer() {
               {[
                 { to: "/", label: "Home" },
                 { to: "/architecture", label: "Architecture" },
-                { to: "/dashboard", label: "Dashboard" },
+                { to: "/demo", label: "Interactive Demo" },
                 { to: "/development", label: "Development" },
                 { to: "/testing", label: "Testing" },
               ].map(({ to, label }) => (
@@ -124,10 +124,10 @@ export default function Footer() {
           style={{ borderColor: "rgba(148,163,184,0.10)" }}
         >
           <p className="text-xs font-mono" style={{ color: "rgba(169,184,202,0.5)" }}>
-            © 2026 ANDY 8 RED Team · CS 4850 · All rights reserved
+            © 2026 ANDY-8 · CS 4850 · All rights reserved
           </p>
           <p className="text-xs font-mono" style={{ color: "rgba(169,184,202,0.5)" }}>
-            Distributed Mesh Telemetry &amp; Node Hand-off
+            Distributed Mesh Telemetry &amp; Node Handoff
           </p>
         </div>
       </div>

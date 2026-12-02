@@ -1,4 +1,4 @@
-import { HashRouter, Routes, Route, useLocation, Link } from "react-router-dom";
+import { HashRouter, Routes, Route, useLocation, Link, Navigate } from "react-router-dom";
 import { lazy, Suspense, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Nav from "./components/Nav";
@@ -12,20 +12,20 @@ const TeamPage = lazy(() => import("./pages/Team"));
 const Documentation = lazy(() => import("./pages/Documentation"));
 
 const pageTitles: Record<string, string> = {
-  "/": "ANDY 8 | Distributed Mesh Telemetry",
-  "/architecture": "Architecture | ANDY 8",
-  "/dashboard": "Simulation Dashboard | ANDY 8",
-  "/development": "Development Progress | ANDY 8",
-  "/testing": "Testing & Validation | ANDY 8",
-  "/team": "Team | ANDY 8",
-  "/documentation": "Documentation | ANDY 8",
+  "/": "ANDY-8 | Distributed Mesh Telemetry & Node Handoff",
+  "/architecture": "Architecture | ANDY-8",
+  "/demo": "Interactive Demo | ANDY-8",
+  "/development": "Development Progress | ANDY-8",
+  "/testing": "Testing & Validation | ANDY-8",
+  "/team": "Team | ANDY-8",
+  "/documentation": "Documentation | ANDY-8",
 };
 
 function RouteEffects() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = pageTitles[pathname] ?? "Page Not Found | ANDY 8";
+    document.title = pageTitles[pathname] ?? "Page Not Found | ANDY-8";
     window.requestAnimationFrame(() => document.getElementById("main-content")?.focus());
   }, [pathname]);
   return null;
@@ -37,7 +37,7 @@ const NAV_OFFSET = "pt-14 lg:pt-[88px]";
 
 function AppShell() {
   const { pathname } = useLocation();
-  const isDashboard = pathname === "/dashboard";
+  const isDashboard = pathname === "/demo";
 
   return (
     <div className="flex flex-col min-h-screen" style={{ backgroundColor: "#061426" }}>
@@ -63,7 +63,8 @@ function AppShell() {
               <Routes location={pathname}>
                 <Route path="/" element={<Home navOffset={NAV_OFFSET} />} />
                 <Route path="/architecture" element={<Architecture navOffset={NAV_OFFSET} />} />
-                <Route path="/dashboard" element={<Dashboard navOffset={NAV_OFFSET} />} />
+                <Route path="/demo" element={<Dashboard navOffset={NAV_OFFSET} />} />
+                <Route path="/dashboard" element={<Navigate to="/demo" replace />} />
                 <Route path="/development" element={<Development navOffset={NAV_OFFSET} />} />
                 <Route path="/testing" element={<Testing navOffset={NAV_OFFSET} />} />
                 <Route path="/team" element={<TeamPage navOffset={NAV_OFFSET} />} />

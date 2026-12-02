@@ -3,8 +3,10 @@ import { Link, useLocation } from "react-router-dom";
 
 const links = [
   { to: "/", label: "Home" },
+  { to: "/", label: "Overview" },
   { to: "/architecture", label: "Architecture" },
-  { to: "/dashboard", label: "Dashboard" },
+  { to: "/architecture", label: "Hardware" },
+  { to: "/demo", label: "Interactive Demo" },
   { to: "/development", label: "Development" },
   { to: "/testing", label: "Testing" },
   { to: "/team", label: "Team" },
@@ -64,7 +66,7 @@ export default function Nav() {
 
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-6">
           {/* Wordmark */}
-          <Link to="/" className="flex items-center gap-3 shrink-0" aria-label="ANDY 8 home">
+          <Link to="/" className="flex items-center gap-3 shrink-0" aria-label="ANDY-8 home">
             <div
               className="w-8 h-8 rounded flex items-center justify-center text-xs font-bold font-mono shrink-0"
               style={{ background: "#2491FF", color: "#061426" }}
@@ -73,7 +75,7 @@ export default function Nav() {
               A8
             </div>
             <span className="font-extrabold text-base tracking-tight" style={{ color: "#F8FAFC" }}>
-              ANDY 8
+              ANDY-8
             </span>
           </Link>
 
@@ -83,7 +85,7 @@ export default function Nav() {
               const active = pathname === to;
               return (
                 <Link
-                  key={to}
+                  key={`${to}-${label}`}
                   to={to}
                   className="relative px-3 py-1.5 text-sm font-medium rounded transition-colors"
                   style={{ color: active ? "#F8FAFC" : "#A9B8CA" }}
@@ -119,6 +121,15 @@ export default function Nav() {
             >
               Fall 2026 Senior Project
             </span>
+            <a
+              href={`${import.meta.env.BASE_URL}documents/ANDY8_Mesh_Telemetry_Deck.pdf`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden xl:flex items-center px-3 py-1.5 rounded text-sm font-semibold transition-all"
+              style={{ backgroundColor: "#2491FF", color: "#061426" }}
+            >
+              C-Day Presentation
+            </a>
             <a
               href="https://github.com/Drones-dev/ANDY-8"
               target="_blank"
@@ -175,7 +186,7 @@ export default function Nav() {
               style={{ borderColor: "rgba(148,163,184,0.10)" }}
             >
               <span className="font-bold text-sm" style={{ color: "#F8FAFC" }}>
-                ANDY 8
+                ANDY-8
               </span>
               <button
                 ref={closeButtonRef}
@@ -192,7 +203,7 @@ export default function Nav() {
                 const active = pathname === to;
                 return (
                   <Link
-                    key={to}
+                    key={`${to}-${label}`}
                     to={to}
                     onClick={() => setOpen(false)}
                     className="flex items-center gap-3 px-3 py-3 rounded text-sm font-medium"

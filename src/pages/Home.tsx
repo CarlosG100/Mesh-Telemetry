@@ -87,7 +87,7 @@ export default function Home({ navOffset }: { navOffset: string }) {
         {/* Background */}
         <img
           src={HERO_BG}
-          alt="Three ANDY 8 drone nodes linked to a rugged ground-station laptop at dusk"
+          alt="Three ANDY-8 drone nodes linked to a rugged ground-station laptop at dusk"
           className="absolute inset-0 w-full h-full object-cover object-center"
           style={{ opacity: 0.48 }}
           loading="eager"
@@ -127,10 +127,10 @@ export default function Home({ navOffset }: { navOffset: string }) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.65 }}
               >
-                ANDY 8
+                ANDY-8
               </motion.h1>
               <p className="text-xl sm:text-2xl font-semibold mb-5" style={{ color: "#70B7FF" }}>
-                Distributed Mesh Telemetry &amp; Node Hand-off
+                Distributed Mesh Telemetry &amp; Node Handoff
               </p>
               <p className="text-base leading-relaxed max-w-md mb-10" style={{ color: "#A9B8CA" }}>
                 A resilient three-drone network that maintains telemetry through dynamic node hand-off, ensuring
@@ -139,13 +139,13 @@ export default function Home({ navOffset }: { navOffset: string }) {
 
               <div className="flex flex-wrap gap-3 mb-14">
                 <Link
-                  to="/architecture"
+                  to="/demo"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded font-semibold text-sm transition-all"
                   style={{ backgroundColor: "#2491FF", color: "#061426" }}
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#70B7FF")}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#2491FF")}
                 >
-                  View Architecture <span aria-hidden="true">→</span>
+                  Launch Interactive Demo <span aria-hidden="true">→</span>
                 </Link>
                 <a
                   href="https://github.com/Drones-dev/ANDY-8"
@@ -252,7 +252,7 @@ export default function Home({ navOffset }: { navOffset: string }) {
       </div>
 
       {/* ── MISSION SCENARIO ── */}
-      <section className="py-20 lg:py-28" aria-label="Mission scenario">
+      <section id="overview" className="py-20 lg:py-28" aria-label="Mission scenario">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start">
             <div>

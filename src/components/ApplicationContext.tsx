@@ -39,7 +39,7 @@ export default function ApplicationContext() {
           ))}
         </div>
         <p className="mt-5 text-xs text-[#7F93AA]">
-          The presentation discusses connected-warfare concepts as industry context. ANDY 8 is an independent university
+          The presentation discusses connected-warfare concepts as industry context. ANDY-8 is an independent university
           prototype and does not claim affiliation with a defense company or deployed system.
         </p>
       </div>

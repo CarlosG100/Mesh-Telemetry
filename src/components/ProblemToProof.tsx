@@ -53,7 +53,7 @@ export default function ProblemToProof() {
             A radio path that survives the terrain
           </h2>
           <p className="leading-relaxed text-[#A9B8CA]">
-            ANDY 8 turns three aircraft into a self-forming telemetry path between a remote node and its operator.
+            ANDY-8 turns three aircraft into a self-forming telemetry path between a remote node and its operator.
           </p>
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
