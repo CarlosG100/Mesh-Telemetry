@@ -73,6 +73,14 @@ export default function Home({ navOffset }: { navOffset: string }) {
               >
                 Explore GitHub <ArrowRight size={13} aria-hidden="true" />
               </a>
+              <a
+                className="inline-flex items-center gap-2 hover:text-[#F1F5F9]"
+                href="https://www.youtube.com/watch?v=gzxkJG0dh1k"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Watch presentation video <ArrowRight size={13} aria-hidden="true" />
+              </a>
             </div>
           </div>
 
