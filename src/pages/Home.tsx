@@ -84,6 +84,14 @@ export default function Home({ navOffset }: { navOffset: string }) {
               </a>
               <a
                 className="inline-flex items-center gap-2 hover:text-[#F1F5F9]"
+                href={`${import.meta.env.BASE_URL}documents/ANDY8-RED-MeshTelemetry-FinalReport.pdf`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Read final report <ArrowRight size={13} aria-hidden="true" />
+              </a>
+              <a
+                className="inline-flex items-center gap-2 hover:text-[#F1F5F9]"
                 href="https://www.youtube.com/watch?v=gzxkJG0dh1k"
                 target="_blank"
                 rel="noreferrer"
