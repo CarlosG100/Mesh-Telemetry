@@ -65,3 +65,9 @@ metrics, and CSV export; these values must not be described as physical test res
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+
+## Repository layout
+
+- `/` - project website (React + Vite), published to GitHub Pages.
+- `mesh-firmware/` - ESP32-S3 + SX1262 mesh firmware, PC simulation with PX4 SIH, ground-station dashboard, and tests. Imported from ANDY-8-mesh-firmware with its full history. See `mesh-firmware/README.md`.
