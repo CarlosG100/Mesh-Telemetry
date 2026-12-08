@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import HowItWorks from "../components/HowItWorks";
@@ -11,6 +11,11 @@ import type { NodeId } from "../simulation/meshSimulator";
 import { useSimulation } from "../simulation/SimulationContext";
 
 const MeshNetworkScene = lazy(() => import("../components/MeshNetworkScene"));
+
+function scrollToSection(event: MouseEvent<HTMLAnchorElement>, sectionId: string) {
+  event.preventDefault();
+  document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 export default function Home({ navOffset }: { navOffset: string }) {
   const [selectedNode, setSelectedNode] = useState<NodeId>("D2");
@@ -52,7 +57,11 @@ export default function Home({ navOffset }: { navOffset: string }) {
               <Link to="/demo" className="button-primary">
                 Launch Interactive Demo <ArrowRight size={16} aria-hidden="true" />
               </Link>
-              <a href="#technology" className="button-secondary">
+              <a
+                href="#technology"
+                className="button-secondary"
+                onClick={(event) => scrollToSection(event, "technology")}
+              >
                 Discover Our Technology
               </a>
             </div>
@@ -94,6 +103,7 @@ export default function Home({ navOffset }: { navOffset: string }) {
           <a
             href="#project-overview"
             className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 items-center gap-2 font-mono text-[9px] uppercase tracking-[0.18em] text-[#64748B] hover:text-[#94A3B8] lg:flex"
+            onClick={(event) => scrollToSection(event, "project-overview")}
           >
             Discover the project <ArrowDown size={13} aria-hidden="true" />
           </a>
