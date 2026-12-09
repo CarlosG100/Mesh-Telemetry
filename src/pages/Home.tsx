@@ -76,7 +76,7 @@ export default function Home({ navOffset }: { navOffset: string }) {
               </a>
               <a
                 className="inline-flex items-center gap-2 hover:text-[#F1F5F9]"
-                href="https://github.com/Drones-dev/ANDY-8"
+                href="https://github.com/CarlosG100/Mesh-Telemetry"
                 target="_blank"
                 rel="noreferrer"
               >

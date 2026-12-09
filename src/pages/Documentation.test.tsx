@@ -16,7 +16,7 @@ describe("Documentation availability", () => {
     );
     expect(screen.getByRole("link", { name: "View GitHub Repository" })).toHaveAttribute(
       "href",
-      "https://github.com/Drones-dev/ANDY-8",
+      "https://github.com/CarlosG100/Mesh-Telemetry",
     );
   });
 

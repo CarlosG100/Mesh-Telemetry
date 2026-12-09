@@ -6,7 +6,7 @@ KILL commands back out to the drones, so missions are launched and stopped with 
 
 CS 4850 Senior Project · Kennesaw State University · Fall 2026
 
-**[Website](https://drones-dev.github.io/ANDY-8/)** ·
+**[Website](https://carlosg100.github.io/Mesh-Telemetry/)** ·
 **[Final presentation video](https://www.youtube.com/watch?v=gzxkJG0dh1k)** ·
 **[Final report (PDF)](public/documents/ANDY8-RED-MeshTelemetry-FinalReport.pdf)** ·
 **[Slides (PDF)](public/documents/ANDY8-RED-MeshTelemetry-FinalPresentation.pdf)**

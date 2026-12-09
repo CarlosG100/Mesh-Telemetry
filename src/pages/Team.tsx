@@ -113,7 +113,7 @@ export default function TeamPage({ navOffset }: { navOffset: string }) {
                 { label: "Planned Tasks", value: "31 tasks" },
                 { label: "Semester", value: "Fall 2026" },
                 { label: "Course", value: "CS 4850" },
-                { label: "Repository", value: "drones-dev" },
+                { label: "Repository", value: "CarlosG100/Mesh-Telemetry" },
               ].map(({ label, value }) => (
                 <div key={label}>
                   <p className="text-[10px] font-mono uppercase tracking-widest mb-1" style={{ color: "#A9B8CA" }}>

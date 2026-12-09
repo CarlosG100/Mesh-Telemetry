@@ -11,7 +11,7 @@ type Doc = {
   external?: boolean;
 };
 
-const REPOSITORY_URL = "https://github.com/Drones-dev/ANDY-8";
+const REPOSITORY_URL = "https://github.com/CarlosG100/Mesh-Telemetry";
 
 const docs: Doc[] = [
   // Planning
