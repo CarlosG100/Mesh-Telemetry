@@ -1,73 +1,102 @@
-# Distributed Mesh Telemetry & Node Handoff
+# ANDY 8: RED — Distributed Mesh Telemetry & Node Hand-off
 
-Kennesaw State University · Computer Science Senior Capstone · C-Day 2026 · Team RED
+A self-healing LoRa mesh network for drones. Three PX4 quadcopters relay each other's flight telemetry to a ground
+station, hop by hop, and find a new route on their own when a relay drops out. The same mesh carries LAND, START and
+KILL commands back out to the drones, so missions are launched and stopped with no RC transmitter.
 
-This project explores resilient telemetry routing across three aircraft nodes and a ground station. Its documented
-hardware/software stack includes PX4 on a MicroAir743v2 flight controller, MAVLink telemetry, ESP32-S3 mesh nodes,
-SX1262 LoRa radios, and a ground-station receiver.
+CS 4850 Senior Project · Kennesaw State University · Fall 2026
 
-The website's interactive network is a deterministic browser-side teaching model. It is not connected to physical
-aircraft and does not issue flight or radio commands. Full physical three-drone validation remains incomplete in the
-available project evidence. The prototype material's approximately four-second reroute statement and five-second
-heartbeat timeout describe different timing definitions and are not represented as one measured value here.
+**[Website](https://drones-dev.github.io/ANDY-8/)** ·
+**[Final presentation video](https://www.youtube.com/watch?v=gzxkJG0dh1k)** ·
+**[Final report (PDF)](public/documents/ANDY8-RED-MeshTelemetry-FinalReport.pdf)** ·
+**[Slides (PDF)](public/documents/ANDY8-RED-MeshTelemetry-FinalPresentation.pdf)**
 
-## Website
+![System overview: three drones relaying telemetry over a LoRa mesh to the ground station](docs/images/system-overview.png)
 
-- GitHub Pages: <https://drones-dev.github.io/ANDY-8/>
-- Repository: <https://github.com/Drones-dev/ANDY-8>
-- Organization: <https://github.com/Drones-dev>
-- Official C-Day research poster: <https://cmt3.research.microsoft.com/api/CDAY2026/Files/435>
+## What it does
 
-The site preserves the repository and deployment URL. It uses React, TypeScript, Vite, React Router's `HashRouter`,
-React Three Fiber, Three.js, Drei, and Framer Motion. The primary routes cover the home page, project overview,
-architecture, procedural 3D demo, conceptual hardware explorer, simulated telemetry, development, testing, team,
-documentation, and C-Day presentation mode.
+- **Mesh networking:** every node broadcasts a HELLO every 2 s, tracks its neighbors, and routes toward the ground
+  station by fewest hops, then strongest signal. A neighbor silent for 5 s is dropped and traffic reroutes around it.
+- **Live telemetry:** each drone's mesh node reads PX4 over MAVLink and sends position, altitude, battery, speed,
+  heading, GPS fix, flight mode and armed state in a 45-byte packet every 2 s.
+- **Ground commands:** the ground station sends LAND, START (fly the uploaded mission) and KILL (force disarm) to one
+  drone or all of them, and PX4's answer comes back through the mesh.
+- **Simulation first:** the same C++ firmware classes run in a PC simulator against three PX4 SIH drones, so routing
+  and commands were tested before any flight.
+- **Dashboard:** a browser ground-station view of positions, links, routes, telemetry and events, for both the
+  simulation and the real drones.
 
-## Simulation semantics
+## Results
 
-The telemetry console runs a deterministic browser simulation. Entering the console starts it; leaving pauses it.
-While the D3 source is online, two packets are generated per simulated second. Each packet is either delivered or
-dropped, and generated, transmitted, delivered, dropped, loss, and modeled latency metrics come from those packet
-events. When D3 is offline, no source packets are generated. Packets are not buffered, so the pending count remains
-zero.
+| | |
+|---|---|
+| Drones built | 3 PX4 quadcopters (MicoAir743v2-AIO-45A + XIAO ESP32-S3 / SX1262 mesh node) |
+| Autonomous flight | Drones 2 and 3 flew mesh-launched missions, together, on Nov 30, 2026 |
+| Multi-hop on real radios | Drone 3's telemetry and commands relayed through Drone 2 to the ground station |
+| Ground commands | LAND, START and KILL verified on hardware |
+| Self-healing reroute | Drone 2 failure rerouted through Drone 1 in simulation, in about 4 s |
+| Automated tests | 4 / 4 suites passing (protocol, simulated radio, routing, commands) |
 
-An injected node failure is detected after the modeled five-second heartbeat timeout. The simulator then exposes
-neighbor discovery and link establishment as separate states, recalculates a viable path through the available graph,
-and measures total recovery through the first successful delivery. With default settings and no packet loss, D2's
-failure follows D3 → D1 → GS, with five seconds for timeout, one second for discovery, two seconds for establishment,
-and first delivery on the establishment tick. These are deterministic interface timings, not measured radio or
-aircraft performance.
+Drone 1 is grounded by a faulty motor channel, so the three-drone flight and the in-flight relay-failure
+demonstration are the next steps.
 
-Urban and mountainous scenes use fixed illustrative obstacle boxes and link-quality penalties. A link remains
-available only when its modeled quality meets the simulator threshold. This geometric approximation is not a
-propagation model and does not predict real-world RF performance.
+## Repository layout
 
-## Local development
+```
+mesh-firmware/          ESP32-S3 + SX1262 mesh firmware, PC simulator, dashboard, tests, hardware docs
+  firmware/mesh-node/   One Arduino sketch for all four nodes
+  simulation/           Mesh simulator driving three PX4 SIH drones
+  dashboard/            Ground-station dashboard (simulation or live hardware)
+  scripts/              Simulation setup, PX4 SIH launcher, live ground-station bridge
+  tests/                CTest suites
+  docs/                 Simulation guide, hardware validation, custom PX4 firmware
+src/, public/           Project website (React + TypeScript + Vite), published to GitHub Pages
+docs/                   Website notes and README diagrams
+archive/early-sitl/     Early PX4 SITL / Gazebo experiments, kept for reference
+```
 
-```bash
+## Getting started
+
+**Simulation (no hardware):** see [mesh-firmware/README.md](mesh-firmware/README.md). In WSL2 Ubuntu:
+
+```sh
+git clone https://github.com/Drones-dev/ANDY-8.git
+cd ANDY-8/mesh-firmware
+./scripts/setup-simulation.sh
+```
+
+**Hardware build:** parts, wiring and flashing are in
+[mesh-firmware/docs/hardware-validation.md](mesh-firmware/docs/hardware-validation.md) and
+[mesh-firmware/docs/px4-firmware.md](mesh-firmware/docs/px4-firmware.md). The custom PX4 v1.17 firmware (QMC5883P
+compass driver) is on the
+[firmware release](https://github.com/Drones-dev/ANDY-8-mesh-firmware/releases/tag/px4-micoair-v1.17.0-qmc5883p).
+
+![Wiring for one drone](docs/images/drone-wiring.png)
+
+**Website:**
+
+```sh
 pnpm install
 pnpm dev
 ```
 
-Quality checks:
+More in [docs/website.md](docs/website.md).
 
-```bash
-pnpm typecheck
-pnpm lint
-pnpm test
-pnpm format:check
-pnpm build
-```
+## How a command travels
 
-The GitHub Pages workflow builds with the `/ANDY-8/` base path. The browser simulator generates its own packet events,
-metrics, and CSV export; these values must not be described as physical test results.
+![START command path from the ground station to PX4 and back](docs/images/start-command-sequence.png)
+
+## Tech stack
+
+PX4 v1.17 · MAVLink · ESP32-S3 (Arduino, C++) · SX1262 LoRa (RadioLib) · CMake/CTest · PX4 SIH · Python ·
+React · TypeScript · Vite · GitHub Actions/Pages
+
+## Team
+
+Carlos Guerrero · Mekai Matia · Maryam Baban · Harom Andargachew · Imani Gad
+
+Kennesaw State University, CS 4850 Senior Project, Section 01, Professor Perry.
 
 ## License
 
 MIT — see [LICENSE](LICENSE).
-
-
-## Repository layout
-
-- `/` - project website (React + Vite), published to GitHub Pages.
-- `mesh-firmware/` - ESP32-S3 + SX1262 mesh firmware, PC simulation with PX4 SIH, ground-station dashboard, and tests. Imported from ANDY-8-mesh-firmware with its full history. See `mesh-firmware/README.md`.

@@ -2,9 +2,10 @@
 <!--
   ANDY 8: RED - Ground Station dashboard
 
-  Reads status.json (written by andy_mesh_sim --status) once per second and
-  shows: the mesh map with link and route state, the latest telemetry per
-  drone, and recent network events.
+  Reads status.json once per second and shows: the mesh map with link and
+  route state, the latest telemetry per drone, and recent network events.
+  status.json comes from the simulator (andy_mesh_sim --status) or, for the
+  real drones, from scripts/g0_bridge.py reading the Ground Station node.
 -->
 <html lang="en">
 <head>
@@ -24,7 +25,7 @@
 </head>
 <body>
 
-<h1>ANDY 8: RED - Ground Station (PX4 simulation)</h1>
+<h1 id="title">ANDY 8: RED - Ground Station</h1>
 <div id="updated">Waiting for data...</div>
 
 <div class="panel">
@@ -41,7 +42,8 @@
     <thead>
       <tr>
         <th>Drone</th><th>Radio</th><th>Route</th><th>Latitude</th><th>Longitude</th>
-        <th>Altitude (m)</th><th>Battery</th><th>Packets</th><th>Last update</th>
+        <th>Altitude (m)</th><th>Battery</th><th>Mode</th><th>Armed</th>
+        <th>Packets</th><th>Last update</th>
       </tr>
     </thead>
     <tbody id="telemetry"></tbody>
@@ -65,6 +67,8 @@ const FIXED = {
   3: { x: 550, y: 170 },
 };
 const NO_ROUTE = 255;
+// True when status.json comes from the real drones (g0_bridge.py).
+let LIVE = false;
 const MAP_WIDTH = 640;
 const MAP_HEIGHT = 370;
 
@@ -118,7 +122,7 @@ function screenPositions(status) {
 function routeText(node) {
   if (node.id === 0) return "destination";
   if (!node.radio_on) return "radio off";
-  if (node.hops === NO_ROUTE) return "no route";
+  if (node.hops === NO_ROUTE) return LIVE ? "no telemetry" : "no route";
   return `${node.hops} hop${node.hops > 1 ? "s" : ""} via ${NAMES[node.via]}`;
 }
 
@@ -126,7 +130,7 @@ function routeText(node) {
 function shortRoute(node) {
   if (node.id === 0) return "Ground Station";
   if (!node.radio_on) return "radio off";
-  if (node.hops === NO_ROUTE) return "no route";
+  if (node.hops === NO_ROUTE) return LIVE ? "no telemetry" : "no route";
   return `${node.hops} hop${node.hops > 1 ? "s" : ""} > ${node.via === 0 ? "GS" : "D" + node.via}`;
 }
 
@@ -142,8 +146,8 @@ function drawMap(status) {
     return;
   }
 
-  // Ground Station radio range (distance mode only).
-  if (distanceMode) {
+  // Ground Station radio range (simulated distance mode only).
+  if (distanceMode && status.topology !== "hardware") {
     const gs = points[0];
     svg += `<circle cx="${gs.x}" cy="${gs.y}" r="${status.range_m * pixelsPerMeter}" fill="#1f6fd1" fill-opacity="0.05" stroke="#1f6fd1" stroke-dasharray="4,4"/>`;
     svg += `<text x="${gs.x}" y="${gs.y - status.range_m * pixelsPerMeter - 6}" text-anchor="middle" font-size="11" fill="#1f6fd1">Ground Station range ${status.range_m} m</text>`;
@@ -215,10 +219,11 @@ function drawTelemetry(status) {
       const battery = t.battery_pct === 255 ? `${t.battery_v.toFixed(2)} V` : `${t.battery_pct}% (${t.battery_v.toFixed(2)} V)`;
       rows += `<tr><td>Drone ${id}</td><td>${radio}</td><td>${route}</td>
         <td>${t.lat.toFixed(7)}</td><td>${t.lon.toFixed(7)}</td><td>${t.alt_m.toFixed(1)}</td>
-        <td>${battery}</td><td>${t.count}</td><td>${t.age_s.toFixed(1)} s ago (via ${NAMES[t.via]})</td></tr>`;
+        <td>${battery}</td><td>${t.mode ?? "-"}</td>
+        <td>${t.armed === undefined ? "-" : (t.armed ? "YES" : "no")}</td><td>${t.count}</td><td>${t.age_s.toFixed(1)} s ago (via ${NAMES[t.via]})</td></tr>`;
     } else {
       rows += `<tr><td>Drone ${id}</td><td>${radio}</td><td>${route}</td>
-        <td colspan="6">No telemetry received yet</td></tr>`;
+        <td colspan="8">No telemetry received yet</td></tr>`;
     }
   }
   document.getElementById("telemetry").innerHTML = rows;
@@ -235,15 +240,21 @@ async function refresh() {
   try {
     const response = await fetch("status.json?t=" + Date.now());
     const status = await response.json();
+    LIVE = status.topology === "hardware";
     drawMap(status);
     drawTelemetry(status);
     drawEvents(status);
-    document.getElementById("updated").textContent =
-      `Simulation time ${status.time_s.toFixed(1)} s  |  links: ${status.topology}` +
-      (status.range_m > 0 ? `  |  radio range ${status.range_m} m` : "");
+    const live = status.topology === "hardware";
+    LIVE = live;
+    document.getElementById("title").textContent =
+      "ANDY 8: RED - Ground Station (" + (live ? "live drones" : "PX4 simulation") + ")";
+    document.getElementById("updated").textContent = live
+      ? `Live from Ground Station node  |  ${status.time_s.toFixed(1)} s since bridge start`
+      : `Simulation time ${status.time_s.toFixed(1)} s  |  links: ${status.topology}` +
+        (status.range_m > 0 ? `  |  radio range ${status.range_m} m` : "");
   } catch (error) {
     document.getElementById("updated").textContent =
-      "No data: status.json not found or simulator not running.";
+      "No data: status.json not found, or the simulator / g0_bridge.py is not running.";
   }
 }
 

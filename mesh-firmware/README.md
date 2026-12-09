@@ -9,29 +9,28 @@ when a relay drops out.
 
 ## Scope
 
-The mesh-node telemetry and hand-off software is complete and tested in
-simulation: three PX4 drones fly in software-in-the-loop (SIH), each one's
-telemetry is routed by the same C++ classes that run on the ESP32-S3, and a
-browser dashboard shows positions, links, routes, and telemetry. Running the
-multi-hop mesh on the real radios and flight controllers is the next phase.
+The mesh-node firmware runs on three PX4 quadcopters and a ground station node.
+It carries live PX4 telemetry over a LoRa mesh, relays it over multiple hops,
+reroutes when a relay drops out, and lets the ground station send LAND, START
+and KILL to any drone. The same C++ classes also run in a PC simulator against
+three PX4 SIH drones, and a browser dashboard shows positions, links, routes
+and telemetry for both the simulation and the real drones.
 
 ## Status
 
 | Step | State |
 |------|-------|
 | Two-board LoRa ping/pong with link-loss detection | Done (bench tested) |
-| Node IDs, HELLO beacons, neighbor table | Done (hardware validation pending) |
-| Simulated structured telemetry | Done (hardware validation pending) |
-| MAVLink UART4 provider | Done (physical UART/PX4 validation pending) |
-| Shared UART/UDP MAVLink decoder with heading and GPS fix | Done |
-| PC simulated radio and four-node line-topology tests | Done |
-| Live three-vehicle PX4 SIH integration | Done (three SIH drones, distance-based links, flight scenario) |
-| Multi-hop forwarding with duplicate prevention | Done (simulation tested; hardware validation pending) |
+| Node IDs, HELLO beacons, neighbor table | Done (hardware tested) |
+| MAVLink UART provider (PX4 TELEM2 / UART4) | Done (live telemetry from all three flight controllers) |
+| Multi-hop forwarding with duplicate prevention | Done (Drone 3 relayed through Drone 2 on real radios) |
 | Route selection (fewest hops, then strongest signal) | Done (simulation tested) |
-| Relay failure detection and reroute (5 s target) | Done (simulation tested, ~3-5 s) |
-| Ground Station test dashboard | Done (map, routes, telemetry, events) |
-| Mesh LAND command (`LAND <id>` / `LAND ALL`) with flight-controller reply | Done (bench tested on all three drones) |
-| Mesh START (mission launch) and KILL (force disarm) commands | Done (simulation tested; hardware validation pending) |
+| Relay failure detection and reroute | Done (simulation tested, about 4 s) |
+| Live three-vehicle PX4 SIH integration | Done (three SIH drones, distance-based links, flight scenario) |
+| Mesh LAND command | Done (hardware tested on Drones 2 and 3) |
+| Mesh START (mission launch) and KILL (force disarm) | Done (Drones 2 and 3 flew mesh-launched missions together; KILL tested props-off) |
+| Ground Station dashboard | Done (simulation and live hardware via `scripts/g0_bridge.py`) |
+| Three-drone flight and in-flight relay failure | Not yet run (Drone 1 grounded by a faulty motor channel) |
 
 ## Known limitations
 
@@ -48,8 +47,10 @@ multi-hop mesh on the real radios and flight controllers is the next phase.
   the duplicate filter stops any packet from circling.
 - **Simulated links.** Links in the simulator switch on or off at a set range;
   they do not fade gradually like a real radio link.
-- **Hardware.** Multi-hop routing and the MAVLink UART link to the flight
-  controller have not yet run on the boards. Only the two-board ping test has.
+- **Multi-hop START ALL.** Across two hops, `START ALL` reached both drones but
+  the far drone did not always take off. Send `START 2` and `START 3` separately.
+- **No mesh-loss failsafe.** A drone that loses the mesh keeps flying its
+  mission; PX4's own failsafes (low battery, geofence) still apply.
 
 ## Quick start for teammates
 
@@ -71,20 +72,19 @@ bash ./PX4-Autopilot/Tools/setup/ubuntu.sh
 cd ~/PX4-Autopilot && make px4_sitl
 pip install --user pymavlink
 
-# This repository, on the simulation branch
+# This repository
 cd ~
-git clone https://github.com/Drones-dev/ANDY-8-mesh-firmware.git
-cd ANDY-8-mesh-firmware
-git switch px4-full-sim
+git clone https://github.com/Drones-dev/ANDY-8.git
+cd ANDY-8/mesh-firmware
 ./scripts/setup-simulation.sh
 ```
 
 `setup-simulation.sh` downloads the MAVLink headers, builds everything, and
-runs the tests. It should end with `100% tests passed, 0 tests failed out of 3`.
+runs the tests. It should end with `100% tests passed, 0 tests failed out of 4`.
 
 ### 2. Run the demo (four terminals)
 
-Open four Ubuntu terminals and start each one with `cd ~/ANDY-8-mesh-firmware`.
+Open four Ubuntu terminals and start each one with `cd ~/ANDY-8/mesh-firmware`.
 
 ```sh
 # Terminal 1: three PX4 drones, launching from the KSU Kennesaw Campus Green
@@ -152,11 +152,13 @@ simulation/
 dashboard/
   index.html                   Ground Station test dashboard (reads status.json)
 scripts/
+  g0_bridge.py                 Live dashboard and console for the real Ground Station
   setup-simulation.sh          Downloads MAVLink headers, builds, runs tests
   start-px4-sih.sh             Starts three PX4 SIH drones
 docs/
   simulation.md                Simulator options, dashboard, flight scenario
   hardware-validation.md       Hardware, ping test, board setup, wiring, packet format
+  px4-firmware.md              Custom PX4 v1.17 build for the MicoAir board
 ```
 
 `build/` and `simulation/third_party/` (MAVLink headers) are generated locally
@@ -181,9 +183,10 @@ LAND ALL    the same for every drone (also START ALL, KILL ALL)
    `COMMAND_ACK`:
    - LAND: `MAV_CMD_NAV_LAND` at the current position.
    - START: `MAV_CMD_DO_SET_MODE` to Mission, then, only if PX4 accepted that,
-     `MAV_CMD_COMPONENT_ARM_DISARM` (arm). PX4 refuses Mission mode without a
-     valid uploaded mission and a position fix, so the drone is never armed
-     without a mission to fly.
+     `MAV_CMD_COMPONENT_ARM_DISARM` (arm). While disarmed, PX4 may accept
+     Mission mode with no mission loaded, but its arming checks then refuse to
+     arm (`TEMPORARILY_REJECTED`), so the drone is never armed without a valid
+     mission and a position fix.
    - KILL: `MAV_CMD_COMPONENT_ARM_DISARM` with the force flag (disarm).
 3. The drone routes the result back to the Ground Station, which prints, for
    example, `[GROUND] Drone 2 START ACCEPTED (cmd 41213, via Node 1)`.
@@ -199,6 +202,31 @@ No reply within about 3 s means the command or the reply was lost; type the
 command again. Telemetry shows `Mode: AUTO` during a mission and `Mode: LAND`
 while landing. All four nodes must run the same firmware.
 
+## Live dashboard for the real drones
+
+`scripts/g0_bridge.py` reads the Ground Station node over USB, writes
+`dashboard/status.json`, and passes typed commands (`LAND`, `START`, `KILL`) to
+it, so the same dashboard shows the real drones. It replaces the Arduino Serial
+Monitor (close the monitor first; only one program can open the port).
+
+```sh
+pip3 install pyserial
+ls /dev/cu.usbmodem*                      # macOS; on Windows use COMx
+python3 scripts/g0_bridge.py /dev/cu.usbmodem14101 --log flight.log
+```
+
+In a second terminal:
+
+```sh
+cd dashboard && python3 -m http.server 8000
+```
+
+Open <http://localhost:8000/index.html>. The map is north up. The Ground
+Station is drawn at `--gs-lat/--gs-lon` if given, otherwise at the first drone
+position received. The table adds each drone's flight mode and armed state.
+Telemetry and links older than 6 s are shown as down. `--log` keeps a copy of
+everything G0 printed.
+
 ## Documentation
 
 - [`docs/simulation.md`](docs/simulation.md): every simulator option and radio
@@ -206,6 +234,8 @@ while landing. All four nodes must run the same firmware.
 - [`docs/hardware-validation.md`](docs/hardware-validation.md): hardware list,
   the two-board ping test, building a mesh node for each board, flight
   controller wiring, and the packet format.
+- [`docs/px4-firmware.md`](docs/px4-firmware.md): the custom PX4 v1.17 build
+  (QMC5883P compass driver), where to download it, and how to flash it.
 
 ## Contributing
 
