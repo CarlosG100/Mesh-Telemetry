@@ -60,8 +60,8 @@ archive/early-sitl/     Early PX4 SITL / Gazebo experiments, kept for reference
 **Simulation (no hardware):** see [mesh-firmware/README.md](mesh-firmware/README.md). In WSL2 Ubuntu:
 
 ```sh
-git clone https://github.com/Drones-dev/ANDY-8.git
-cd ANDY-8/mesh-firmware
+git clone https://github.com/CarlosG100/Mesh-Telemetry.git
+cd Mesh-Telemetry/mesh-firmware
 ./scripts/setup-simulation.sh
 ```
 

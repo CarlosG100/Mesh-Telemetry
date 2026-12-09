@@ -6,7 +6,8 @@ available project evidence. The prototype material's approximately four-second r
 heartbeat timeout describe different timing definitions and are not represented as one measured value here.
 
 - GitHub Pages: <https://drones-dev.github.io/ANDY-8/>
-- Repository: <https://github.com/Drones-dev/ANDY-8>
+- Repository: <https://github.com/CarlosG100/Mesh-Telemetry>
+- Original team repository: <https://github.com/Drones-dev/ANDY-8>
 - Organization: <https://github.com/Drones-dev>
 - Official C-Day research poster: <https://cmt3.research.microsoft.com/api/CDAY2026/Files/435>
 

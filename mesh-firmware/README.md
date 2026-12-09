@@ -74,8 +74,8 @@ pip install --user pymavlink
 
 # This repository
 cd ~
-git clone https://github.com/Drones-dev/ANDY-8.git
-cd ANDY-8/mesh-firmware
+git clone https://github.com/CarlosG100/Mesh-Telemetry.git
+cd Mesh-Telemetry/mesh-firmware
 ./scripts/setup-simulation.sh
 ```
 
@@ -84,7 +84,7 @@ runs the tests. It should end with `100% tests passed, 0 tests failed out of 4`.
 
 ### 2. Run the demo (four terminals)
 
-Open four Ubuntu terminals and start each one with `cd ~/ANDY-8/mesh-firmware`.
+Open four Ubuntu terminals and start each one with `cd ~/Mesh-Telemetry/mesh-firmware`.
 
 ```sh
 # Terminal 1: three PX4 drones, launching from the KSU Kennesaw Campus Green
